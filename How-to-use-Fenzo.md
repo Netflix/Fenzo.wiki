@@ -37,6 +37,7 @@ The resulting object, <code>schedulingResult</code> contains a map of task assig
         List<Protos.OfferID> offerIDs = new ArrayList<>();
         for(VirtualMachineLease l: leasesUsed)
           offerIDs.add(l.getOffer().getId());
-          System.out.println(stringBuilder.toString());
-          mesosSchedulerDriver.launchTasks(offerIDs, taskInfos);
-        }
+        System.out.println(stringBuilder.toString());
+        mesosSchedulerDriver.launchTasks(offerIDs, taskInfos);
+      }
+    }
