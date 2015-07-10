@@ -6,7 +6,7 @@ Apache Mesos frameworks eventually match and assign resources to pending tasks. 
 
 ## Fenzo is not a Mesos Framework
 
-Fenzo library can be used by Apache Mesos frameworks; it is not another framework. Fenzo focuses on scheduling of resources to tasks and task placement optimizations. The resource offers that the frameworks receive from Mesos and the tasks that are given to the framework are provided as input to Fenzo. The output is a task assignment result that uses scheduling objectives set via various plug-ins into the scheduler.
+Fenzo library can be used by Apache Mesos frameworks; it is not another framework. Fenzo focuses on scheduling of resources to tasks and task placement optimizations. The resource offers that the frameworks receive from Mesos and the tasks that are given to the framework are provided as input to Fenzo. The output is a task assignment result that uses scheduling objectives set via various plug-ins into the scheduler. The assignments are then used by the framework to launch tasks on the assigned hosts using its Mesos driver.
 
 ## Libraries
 
