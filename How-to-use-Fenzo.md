@@ -41,3 +41,14 @@ The resulting object, <code>schedulingResult</code> contains a map of task assig
         mesosSchedulerDriver.launchTasks(offerIDs, taskInfos);
       }
     }
+
+## Using Fitness Calculators
+
+You can use built in fitness calculators to achieve bin packing, for example. 
+
+    scheduler = new TaskScheduler.Builder()
+        ...
+        .withFitnessCalculator(BinPackingFitnessCalculators.cpuMemBinPacker)
+        ...
+
+Or, you can define a custom fitness calculator class that implements the <code>VMTaskFitnessCalculator</code> interface. 
