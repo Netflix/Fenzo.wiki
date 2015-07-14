@@ -7,8 +7,7 @@ First, build Fenzo's TaskScheduler object:
                 .withLeaseRejectAction(new Action1<VirtualMachineLease>() {
                     @Override
                     public void call(VirtualMachineLease lease) {
-                        System.out.println("Declining offer on " + lease.hostname());
-                        ref.get().declineOffer(lease.getOffer().getId());
+                        mesosDriverRef.get().declineOffer(lease.getOffer().getId());
                     }
                 })
                 .build();
@@ -26,21 +25,22 @@ The resulting object, <code>schedulingResult</code> contains a map of task assig
       for(VMAssignmentResult result: resultMap.values()) {
         List<VirtualMachineLease> leasesUsed = result.getLeasesUsed();
         List<Protos.TaskInfo> taskInfos = new ArrayList<>();
-        StringBuilder stringBuilder = new StringBuilder("Launching on VM " + leasesUsed.get(0).hostname() + " tasks ");
         for(TaskAssignmentResult t: result.getTasksAssigned()) {
-          stringBuilder.append(t.getTaskId()).append(", ");
           taskInfos.add(getTaskInfo(leasesUsed, t.getTaskId()));
-          // signal here that the pending task is now moved on to launched state
+          // notify persistence: task moving from pending to launched state
           // inform scheduler that this task assignment is committed
           scheduler.getTaskAssigner().call(t.getRequest(), leasesUsed.get(0).hostname());
         }
         List<Protos.OfferID> offerIDs = new ArrayList<>();
         for(VirtualMachineLease l: leasesUsed)
           offerIDs.add(l.getOffer().getId());
-        System.out.println(stringBuilder.toString());
         mesosSchedulerDriver.launchTasks(offerIDs, taskInfos);
       }
     }
+
+## Notifying Scheduler of Assigns and UnAssigns of Tasks
+
+Fenzo scheduler maintains state of running tasks in order to achieve scheduling optimizations. This state is triggered by two calls, one to mark that a task assignment is being launched, and another to mark that an assigned task is no longer assigned (for example, the task was completed or lost or killed). The state is made available to plugins that are registered for custom fitness calculators as well as constraint evaluaters. 
 
 ## Using Fitness Calculators
 
