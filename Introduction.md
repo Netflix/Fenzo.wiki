@@ -29,7 +29,7 @@ There are several bin packing fitness calculator plugins that are already built-
 
 Another way to match targets to tasks is by means of target constraints. For example, your task may demand that it is the only task to be running on the host, or that the host have some minimum amount of bandwidth available to it, or that a certain set of tasks each runs in a different zone or on a different host.
 
-These constraints can either be *hard* constraints (a simple boolean thumbs-up or thumbs-down) or *soft* constraints (a more nuanced measure of acceptability).
+You can decide whether to treat any of these constraints as a *hard* constraint (a simple boolean thumbs-up or thumbs-down) or as a *soft* constraint (a more nuanced measure of acceptability).
 
 The constraint options that are built-in to Fenzo are the following:
 
@@ -37,6 +37,8 @@ The constraint options that are built-in to Fenzo are the following:
 * **Exclusive Host Constraint:** ensures that when a task is assigned to a target, it will be the only task assigned to that target
 * **Host Attribute Value Constraint:** matches a task with a target that has a particular value for a particular target attribute
 * **Unique Host Attribute Constraint:** schedules a set of tasks so that each task ends up on a target that has a different value for some target attribute that you specify
+
+You may also implement your own constraints if none of these suit your needs.
 
 *how do you make the scheduler aware of your constraints?*
 
