@@ -1,12 +1,45 @@
-Fenzo is a generic task scheduler Java library for Apache Mesos frameworks that allows you to use plugins that implement scheduling optimizations.
+This page introduces the features of Fenzo, which will be discussed in greater detail on other pages.
 
-Apache Mesos frameworks match and assign resources to pending tasks. Fenzo presents a plugin-based, generic Java library that facilitates scheduling resources to tasks by using a variety of possible scheduling objectives, such as bin packing, balancing across resource abstractions (such as AWS availability zones or data center racks), resource affinity, and task locality.
+Fenzo implements a task scheduler for tasks that run in a cluster. It lets Mesos handle the networking infrastructure, fault tolerance primitives, and resource isolation for launching these tasks and concentrates on optimizing scheduling. You use Fenzo by incorporating it into the *framework* (or frameworks) that you develop on top of Mesos.
 
-## Fenzo is not a Mesos Framework
+## Scheduler Options
 
-The Fenzo library can be used by Apache Mesos frameworks; it is not another framework. Fenzo focuses on scheduling of resources to tasks and task placement optimizations. Fenzo takes as its input the resource offers that a framework receives from Mesos and the tasks that are given to the framework. The output from Fenzo is a task assignment result that is based on scheduling objectives that you establish with various scheduler plugins. The framework then uses these assignments to launch tasks on the assigned hosts by means of its Mesos driver.
+You have a variety of options when you first initialize, or *build*, your Fenzo scheduler.
 
-## Libraries
+* **Shortfall Evaluation:** The Fenzo scheduler will estimate, based on task assignment failures, by how many hosts your cluster is currently undershooting its needs. You may optionally disable shortfall evaluation.
+* **Autoscaling:** You can tell the Fenzo scheduler the circumstances under which it should perform autoscaling and what criteria it should use to make autoscaling decisions.
+* **Lease Expiry:** You can tell the Fenzo scheduler how long to hold on to an unused resource offer before discarding it.
+* **Fitness:** You can tell the Fenzo scheduler how it should evaluate targets to determine how well suited they are for tasks.
 
-- fenzo-core &mdash; The core scheduler library for Apache Mesos frameworks. 
-- fenzo-triggers &mdash; Utility library for setting up triggers based on cron style specification. 
+*withInitialResAllocs?*
+
+## Scheduling Optimization Plugins
+
+You tell the Fenzo scheduler how best to match targets to tasks by using scheduling optimization plugins. You can write your own, or use those that are part of Fenzo
+
+There are several bin packing fitness calculator plugins that are already built-in to Fenzo:
+
+* **CPU Bin Packer:** based on the number of CPUs needed by and available to the task
+* **Memory Bin Packer:** based on the amount of memory needed by and available to the task
+* **Network Bin Packer:** based on the bandwidth needed by and available to the task
+* **CPU/Memory Bin Packer:** based on the number of CPUs and the amount of memory needed by and available to the task
+* **CPU/Memory/Bandwidth Bin Packer:** based on the bandwidth, the number of CPUs, and the amount of memory needed by and available to the task
+
+## Constraints
+
+Another way to match targets to tasks is by means of target constraints. For example, your task may demand that it is the only task to be running on the host, or that the host have some minimum amount of bandwidth available to it, or that a certain set of tasks each runs in a different zone or on a different host.
+
+These constraints can either be *hard* constraints (a simple boolean thumbs-up or thumbs-down) or *soft* constraints (a more nuanced measure of acceptability).
+
+The constraint options that are built-in to Fenzo are the following:
+
+* **Balanced Host Attribute Constraint:** schedules a set of tasks so that they are distributed evenly among types of hosts, where the type is determined by the values of particular host attributes
+* **Exclusive Host Constraint:** ensures that when a task is assigned to a target, it will be the only task assigned to that target
+* **Host Attribute Value Constraint:** matches a task with a target that has a particular value for a particular target attribute
+* **Unique Host Attribute Constraint:** schedules a set of tasks so that each task ends up on a target that has a different value for some target attribute that you specify
+
+*how do you make the scheduler aware of your constraints?*
+
+## Autoscaling
+
+*how to autoscale hosts & tasks*
