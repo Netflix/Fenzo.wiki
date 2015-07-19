@@ -6,7 +6,7 @@ You need Java 7 or later.
 
 # Building
 
-To checkout and build Fenzo source, issue the following commands:
+To check out and build Fenzo source, issue the following commands:
 
     $ git clone https://github.com/Netflix/Fenzo.git
     $ cd Fenzo
