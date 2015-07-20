@@ -15,15 +15,15 @@ You have a variety of options when you first initialize, or *build*, your Fenzo 
 
 ## Scheduling Optimization Plugins
 
-You tell the Fenzo scheduler how best to match targets to tasks by using scheduling optimization plugins. You can write your own, or use those that are part of Fenzo
+You tell the Fenzo scheduler how best to match targets to tasks by using scheduling optimization plugins. You can write your own, or use those that are part of Fenzo.
 
-There are several bin packing fitness calculator plugins that are already built-in to Fenzo:
+A [&ldquo;bin packing&rdquo;](https://en.wikipedia.org/wiki/Bin_packing_problem) scheduling optimizer attempts to maximize the resource use on a host before distributing tasks to another host. This reduces the number of hosts required and makes it easier to scale down clusters. There are several bin packing fitness calculator plugins that are already built-in to Fenzo:
 
-* **CPU Bin Packer:** based on the number of CPUs needed by and available to the task
-* **Memory Bin Packer:** based on the amount of memory needed by and available to the task
-* **Network Bin Packer:** based on the bandwidth needed by and available to the task
-* **CPU/Memory Bin Packer:** based on the number of CPUs and the amount of memory needed by and available to the task
-* **CPU/Memory/Bandwidth Bin Packer:** based on the bandwidth, the number of CPUs, and the amount of memory needed by and available to the task
+* **CPU Bin Packer:** tries to use as many of the CPUs on one host before assigning tasks to a new host
+* **Memory Bin Packer:** tries to use as much of the memory available on one host before assigning tasks to a new host
+* **Network Bin Packer:** tries to use as much of the bandwidth available to one host before assigning tasks to a new host
+* **CPU/Memory Bin Packer:** combines the Memory and CPU strategies listed above
+* **CPU/Memory/Bandwidth Bin Packer:** combines the Memory, CPU, and Network strategies listed above
 
 ## Constraints
 
