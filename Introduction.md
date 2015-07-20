@@ -11,7 +11,7 @@ You have a variety of options when you first initialize, or *build*, your Fenzo 
 * **Lease Expiry:** You can tell the Fenzo scheduler how long to hold on to an unused resource offer before discarding it.
 * **Fitness:** You can tell the Fenzo scheduler how it should evaluate targets to determine how well suited they are for tasks.
 
-*withInitialResAllocs?*
+*what is withInitialResAllocs() for?*
 
 The Fenzo scheduler selects potential target hosts to assign tasks to based on whether the targets have sufficient resources to successfully execute the tasks. Each task has its own resource requirements, each target offer lists its available resources, and Fenzo maintains an accounting for what resources are available and which are already assigned on each host.
 
@@ -29,7 +29,7 @@ A [&ldquo;bin packing&rdquo;](https://en.wikipedia.org/wiki/Bin_packing_problem)
 * **CPU/Memory Bin Packer:** combines the Memory and CPU strategies listed above
 * **CPU/Memory/Network Bin Packer:** combines the Memory, CPU, and Network strategies listed above
 
-*Is the Network bin packer about bandwidth or about port allocations?*
+*Is the Network bin packer about bandwidth or about port allocations or about stream locality?*
 
 ### Constraints
 
@@ -48,6 +48,10 @@ You may also implement your own constraints if none of these suit your needs.
 
 *how do you make the scheduler aware of your constraints?*
 
+*how do you establish the set of target attributes you're interested in learning about?*
+
+*is stream locality accomplished with one of the above constraints or do you do it in some other way?*
+
 ## Autoscaling
 
 Fenzo regulates autoscaling in two ways:
@@ -55,10 +59,14 @@ Fenzo regulates autoscaling in two ways:
 1. by applying a set of rules specific to each autoscaling group that specify the minimum and maximum number of idle hosts to allow and the cooldown period between autoscaling actions in which other such actions are forbidden
 2. by applying Fenzo&#8217;s resource shortfall analysis calculation to estimate resource needs based on the current task workload
 
-You may optionally disable the second method; if you do not, it will operate independently from the first method and may initiate autoscale-up actions even within the first method&';s cooldown period. *Perhaps this paragraph doesn't belong in the introduction but in the deeper discussion.*
+You may optionally disable the second method; if you do not, it will operate independently from the first method and may initiate autoscale-up actions even within the first method&#8217;s cooldown period. *Perhaps this paragraph doesn't belong in the introduction but in the deeper discussion.*
 
-*how to autoscale hosts & tasks*
+*how to autoscale tasks/jobs?*
 
 ## Troubleshooting
 
 *e.g. how to get visibility into why tasks aren't getting assigned or how efficiently targets are being used*
+
+## Long-Running and Short-Running Tasks
+
+*anything we should add about mixing long-running tasks like services/stream processors and short-running tasks, or distinguishing between them, etc.?*
