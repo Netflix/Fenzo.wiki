@@ -10,12 +10,15 @@ You have a variety of options when you first initialize, or *build*, your Fenzo 
 * **Autoscaling:** You can tell the Fenzo scheduler the circumstances under which it should perform autoscaling and what criteria it should use to make autoscaling decisions.
 * **Lease Expiry:** You can tell the Fenzo scheduler how long to hold on to an unused resource offer before discarding it.
 * **Fitness:** You can tell the Fenzo scheduler how it should evaluate targets to determine how well suited they are for tasks.
-
-*what is withInitialResAllocs() for?*
+* **Resource Allocation Limitss:** *TBD*
 
 The Fenzo scheduler selects potential target hosts to assign tasks to based on whether the targets have sufficient resources to successfully execute the tasks. Each task has its own resource requirements, each target offer lists its available resources, and Fenzo maintains an accounting for what resources are available and which are already assigned on each host.
 
 But frequently there are many targets that meet these baseline qualifications. You can fine-tune how the Fenzo scheduler assigns tasks to compatible targets by using Scheduling Optimization Plugins and Constraints. It is also possible to combine multiple plugins and constraints into a single, weighted, task scheduling optimization strategy.
+
+### Resource Allocation Limits
+
+*TBD*
 
 ### Scheduling Optimization Plugins
 
