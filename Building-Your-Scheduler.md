@@ -13,18 +13,45 @@ This is the typical task scheduling loop that you perform with the Fenzo task sc
     1. The task scheduler rejects any leases that remain unused and that have expired.
     1. The task scheduler (optionally) launches the autoscaling evaluator, asynchronously.
     1. The task scheduler returns a report on the task scheduling.
-1. You check this result for tasks that were rejected and may need to be reattempted.
+1. You check this result for tasks that Fenzo was unable to assign and may need to be reattempted.
+1. You tell Mesos to launch any tasks that Fenzo has successfully assigned to targets.
 1. You return to the beginning and start this process again.
 
 # Building a Task Scheduler Object
 
+When you create a task scheduler object, you do so in a way that customizes it for your needs. This section will show you how to do this.
+
 ## The Builder Pattern
+
+Fenzo uses the Builder Pattern to govern the creation of a task scheduler. If you have not encountered this pattern before, it may seem unusual. To create your `TaskScheduler` object, instead of calling that object&#8217;s constructor, you call a series of builder methods in this fashion:
+
+    myScheduler = new TaskScheduler.Builder()
+                                   .withSomeCustomization()
+                                   .withAnotherCustomization()
+                                   ⋮
+                                   .andSoForth()
+                                   .build();
+
+The <code>[TaskScheduler.Builder](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/TaskScheduler.Builder.html)</code> class has a set of methods that you can use to customize a generic task scheduler object. Each of these methods returns the same `TaskScheduler.Builder` object, but with your customizations. You can therefore chain these methods one after the other to make a series of customizations. When you finally call the <code>[build()](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/TaskScheduler.Builder.html#build--)</code> method at the end of this chain, the Builder returns a `TaskScheduler` object, made to order as you designed it.
 
 ## Your Options when Building Your Task Scheduler
 
-## How to Modify Your Task Scheduler After Building It
+There are many options available to you when you customize your `TaskScheduler` during this build process:
 
-## An Example from the Sample Framework
+| **customization method** | **description** |
+|------------|-----------------|
+| `.disableShortfallEvaluation()` | By default, Fenzo evaluates task assignment failures and assesses pending tasks to make an estimate of whether, and which, additional resources will be needed. This is useful for determining how to scale up resources. But this is an expensive calculation and you can disable it if you do not need it. See: [[Autoscaling]]. |
+| `.withAutoScaleByAttributeName()` | Use this method to indicate which target attribute you want your task scheduler to use in order to distinguish which targets are in which autoscaling groups. See: [[Autoscaling]]. |
+| `.withAutoScaleDownBalancedByAttributeName()` | *TBD* See: [[Autoscaling]]. |
+| `.withAutoScalerMapHostnameAttributeName()` | *TBD* See: [[Autoscaling]]. |
+| `.withAutoScaleRule()` | Use this method to add an autoscaling rule that governs how your scheduler will autoscale hosts of a certain type. See: [[Autoscaling]]. |
+| `.withFitnessCalculator()` | Use this method to add a fitness calculator that your scheduler will use to compute the suitability of a particular target for a particular task. See: [[TBD]] |
+| `.withFitnessGoodEnoughFunction()` | *TBD* |
+| `.withInitialResAllocs()` | *TBD* See: [[Resource Allocation Limits]] |
+| `.withLeaseOfferExpirySecs()` | Use this method to set the expiration time for lease offers. Your task scheduler will reject any lease offers that remain unused if this expiration period from the time of the offer expires. This ensures your scheduler will not hoard unuseful leases. |
+| `.withLeaseRejectAction()` | Use this method to establish a method that your scheduler will call to notify you that it has rejected a lease. |
+
+### An Example from the Sample Framework
 
 The sample Fenzo-aware Mesos framework implemented as the <code>[com.netflix.fenzo.samples.SampleFramework](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/samples/SampleFramework.html)</code> Java class gives an example of how to implement a <code>[TaskScheduler](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/TaskScheduler.html)</code> object.
 
@@ -39,6 +66,20 @@ The sample Fenzo-aware Mesos framework implemented as the <code>[com.netflix.fen
                 .build();
 
 *TBD: Is Fenzo going to be available on Java8, and if so can we make these code examples simpler?*
+
+## How to Modify Your Task Scheduler After Building It
+
+In addition to those customizations you can make to your task scheduler as you build it, you can also change its behavior after you have built it and while it is operating. These are the `TaskScheduler` methods you can use to modify the behavior of your previously-built `TaskScheduler`:
+
+| **method** | **description** |
+|------------|-----------------|
+| `addOrReplaceAutoScaleRule()` and `removeAutoscaleRule()` | *TBD* See: [[Autoscaling]] |
+| `setAutoscalerCallback()` | *TBD* See: [[Autoscaling]] |
+| `addOrReplaceResAllocs()` and `removeResAllocs()` | *TBD* See: [[Resource Allocation Limits]] |
+| `disableVM()` and `disableVMByVMId()` | *TBD* |
+| `enableVM()` | *TBD* |
+| `setActiveVmGroupAttributeName()` | *TBD* |
+| `setActiveVmGroups()` | *TBD* |
 
 # Scheduling Tasks
 
@@ -56,9 +97,21 @@ The <code>[scheduleOnce()](http://netflix.github.io/Fenzo/fenzo-core/com/netflix
 
 The Fenzo scheduler keeps track of all of the leases it has been made aware of, so you should never pass this method a lease you have previously passed to it (the method will fail with an `IllegalStateException` if you do). It also concatenates these leases when appropriate. For instance, if one lease says that a target has ports 9020&ndash;9280 available, and a second lease says that a target has ports 8000&ndash;9019 available, Fenzo will understand that the whole 8000&ndash;9280 range is available to a single task.
 
-<code>scheduleOnce()</code> returns a <code>[SchedulingResult](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/SchedulingResult)</code> object.  You can use this object to get a map of which tasks were assigned to which virtual machines, or to get a list of which tasks the scheduler was unable to assign and what the causes of these failures were, among other things.
+<code>scheduleOnce()</code> returns a <code>[SchedulingResult](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/SchedulingResult)</code> object.  You can use this object to get a map of which tasks were assigned to which virtual machines, and then can use this assignment map to launch the assigned tasks via Mesos. Here is a simplified example of how you might do this:
 
-You can use the list of task assignment failures to make an additional attempt to launch those tasks... *TBD: add more typical uses*
+    Map<String,VMAssignmentResult> resultMap = schedulingResult.getResultMap();
+    for(VMAssignmentResult result: resultMap.values()) {
+        List<VirtualMachineLease> leasesUsed = result.getLeasesUsed();
+        List<Protos.TaskInfo> taskInfos = new ArrayList<>();
+        for(TaskAssignmentResult t: result.getTasksAssigned())
+            taskInfos.add(getTaskInfo(leasesUsed, t.getTaskId()));
+        List<Protos.OfferID> offerIDs = new ArrayList<>();
+        for(VirtualMachineLease l: leasesUsed)
+            offerIDs.add(l.getOffer().getId());
+        mesosSchedulerDriver.launchTasks(offerIDs, taskInfos);
+    }
+
+You can also use the list of task assignment failures that is available through the `SchedulingResult` object to make an additional attempt to launch those tasks on your next scheduling loop. *TBD: add more typical uses*
 
 ## Optimization Mode: getTaskAssigner() and getTaskUnassigner()
 
@@ -66,6 +119,25 @@ You can use the list of task assignment failures to make an additional attempt t
 
 # Managing Leases
 
+The task scheduler maintains a list of leases that you have passed it by means of the `scheduleOnce()` method and that remain unused. It will automatically reject any leases that remain unused longer than the expiration time that you established when you built the task scheduler. But you may also force certain of these leases (or all of them) to expire by calling one of the following `TaskScheduler` methods:
+
+| **method** | **description** |
+|------------|-----------------|
+| `expireAllLeases()` | *TBD* |
+| `expireAllLeasesByVMId()` | *TBD* |
+| `expireLeases() | *TBD* |
+
 # Discovering the Current System State
 
-## Monitoring Autoscaling Actions
+*TBD*
+
+| **method** | **description** |
+|------------|-----------------|
+| `getAutoScaleRules()` | *TBD* See: [[Autoscaling]] |
+| `getResAllocs()` | *TBD* See: [[Resource Allocation Limits]] |
+| `getResourceStatus() | *TBD* |
+| `getVmCurrentStates() | *TBD* |
+
+## Governing Autoscaling Actions
+
+The <code>[TaskScheduler.setAutoscalerCallback()](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/TaskScheduler.html#setAutoscalerCallback-com.netflix.fenzo.functions.Action1-)</code> method... *TBD* See: [[Autoscaling]]
