@@ -10,7 +10,7 @@ You have a variety of options when you first initialize, or *build*, your Fenzo 
 * **Autoscaling:** You can tell the Fenzo scheduler the circumstances under which it should perform autoscaling and what criteria it should use to make autoscaling decisions.
 * **Lease Expiry:** You can tell the Fenzo scheduler how long to hold on to an unused resource offer before discarding it.
 * **Fitness:** You can tell the Fenzo scheduler how it should evaluate targets to determine how well suited they are for tasks.
-* **Resource Allocation Limitss:** *TBD*
+* **Resource Allocation Limits:** *TBD*
 
 The Fenzo scheduler selects potential target hosts to assign tasks to based on whether the targets have sufficient resources to successfully execute the tasks. Each task has its own resource requirements, each target offer lists its available resources, and Fenzo maintains an accounting for what resources are available and which are already assigned on each host.
 
