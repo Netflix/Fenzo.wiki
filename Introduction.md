@@ -49,10 +49,6 @@ The constraint options that are built-in to Fenzo are the following:
 
 You may also implement your own constraints if none of these suit your needs.
 
-*TBD: how do you make the scheduler aware of your constraints?*
-
-*TBD: how do you establish the set of target attributes you're interested in learning about?*
-
 *TBD: is stream locality accomplished with one of the above constraints or do you do it in some other way?*
 
 ## Autoscaling
