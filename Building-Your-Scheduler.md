@@ -121,17 +121,28 @@ The Fenzo scheduler keeps track of all of the leases it has been made aware of, 
 
 <code>scheduleOnce()</code> returns a <code>[SchedulingResult](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/SchedulingResult)</code> object.  You can use this object to get a map of which tasks were assigned to which virtual machines, and then can use this assignment map to launch the assigned tasks via Mesos. Here is a simplified example of how you might do this:
 
+    /* get the task assignments from the response returned from scheduleOnce() */
     Map<String,VMAssignmentResult> resultMap = schedulingResult.getResultMap();
+    /* loop through each assignment in this map of task assignments */
     for(VMAssignmentResult result: resultMap.values()) {
+        /* get the lease offers that have been assigned */
         List<VirtualMachineLease> leasesUsed = result.getLeasesUsed();
+        /* create a list of tasks to launch, suitable for Mesos */
         List<Protos.TaskInfo> taskInfos = new ArrayList<>();
+        /* convert each task that scheduleOnce() assigned into a
+           Mesos-appropriate TaskInfo object and assign it to this list */
         for(TaskAssignmentResult t: result.getTasksAssigned())
-            taskInfos.add(getTaskInfo(leasesUsed, t.getTaskId()));
+            taskInfos.add(convertToTaskInfo(leasesUsed, t.getTaskId()));
+        /* create a list of lease offers, suitable for Mesos */ 
         List<Protos.OfferID> offerIDs = new ArrayList<>();
+        /* add to this list each lease offer ID that scheduleOnce() assigned a task to */
         for(VirtualMachineLease l: leasesUsed)
             offerIDs.add(l.getOffer().getId());
+        /* tell Mesos to launch the tasks that scheduleOnce() assigned */
         mesosSchedulerDriver.launchTasks(offerIDs, taskInfos);
     }
+
+*TBD: why do you have to do this? why doesn't scheduleOnce() return values that you can pass into launchTasks() immediately without having to go through all of the above stuff? In other words, why isn't there something like `mesosSchedulerDriver.launchTasks(schedulingResult.getOfferIDs(), schedulingResult.getTaskInfos())` or `schedulingResult.launchTasks(mesosSchedulerDriver)` that takes care of all of the above stuff for you?*
 
 You can also use the list of task assignment failures that is available through the `SchedulingResult` object to make an additional attempt to launch those tasks on your next scheduling loop. *TBD: add more typical uses*
 
@@ -151,7 +162,7 @@ The task scheduler maintains a list of leases that you have passed it by means o
 
 # Discovering the Current System State
 
-*TBD*
+Other `TaskScheduler` methods enable you to get insights into the current state of the task scheduler and the set of tasks and hosts it is working within:
 
 | **method** | **description** |
 |------------|-----------------|
@@ -162,6 +173,4 @@ The task scheduler maintains a list of leases that you have passed it by means o
 
 *TBD: does getResAllocs() return data about currently-running tasks, currently-running + newly-scheduled tasks, or just newly-scheduled tasks? (Or am I misunderstanding it entirely?)*
 
-## Governing Autoscaling Actions
-
-The <code>[TaskScheduler.setAutoscalerCallback()](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/TaskScheduler.html#setAutoscalerCallback-com.netflix.fenzo.functions.Action1-)</code> method... *TBD* See: [[Autoscaling]]
+Another `TaskScheduler` method allows you to set a callback that the task scheduler will call whenever it performs an autoscale action: <code>[setAutoscalerCallback()](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/TaskScheduler.html#setAutoscalerCallback-com.netflix.fenzo.functions.Action1-)</code>. The callback you pass to this method receives an indication of what autoscale rule prompted the action and whether the action was to scale up or scale down the autoscale group. See also: [[Autoscaling]].
