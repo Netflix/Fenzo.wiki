@@ -32,7 +32,7 @@ A [&ldquo;bin packing&rdquo;](https://en.wikipedia.org/wiki/Bin_packing_problem)
 * **CPU/Memory Bin Packer:** combines the Memory and CPU strategies listed above
 * **CPU/Memory/Network Bin Packer:** combines the Memory, CPU, and Network strategies listed above
 
-*Is the Network bin packer about bandwidth or about port allocations or about stream locality?*
+*TBD: Is the Network bin packer about bandwidth or about port allocations or about stream locality?*
 
 ### Constraints
 
@@ -49,11 +49,11 @@ The constraint options that are built-in to Fenzo are the following:
 
 You may also implement your own constraints if none of these suit your needs.
 
-*how do you make the scheduler aware of your constraints?*
+*TBD: how do you make the scheduler aware of your constraints?*
 
-*how do you establish the set of target attributes you're interested in learning about?*
+*TBD: how do you establish the set of target attributes you're interested in learning about?*
 
-*is stream locality accomplished with one of the above constraints or do you do it in some other way?*
+*TBD: is stream locality accomplished with one of the above constraints or do you do it in some other way?*
 
 ## Autoscaling
 
@@ -64,12 +64,12 @@ Fenzo regulates autoscaling in two ways:
 
 You may optionally disable the second method; if you do not, it will operate independently from the first method and may initiate autoscale-up actions even within the first method&#8217;s cooldown period. *Perhaps this paragraph doesn't belong in the introduction but in the deeper discussion.*
 
-*how to autoscale tasks/jobs?*
+*TBD: how to autoscale tasks/jobs?*
 
 ## Troubleshooting
 
-*e.g. how to get visibility into why tasks aren't getting assigned or how efficiently targets are being used*
+*TBD: e.g. how to get visibility into why tasks aren't getting assigned or how efficiently targets are being used*
 
 ## Long-Running and Short-Running Tasks
 
-*anything we should add about mixing long-running tasks like services/stream processors and short-running tasks, or distinguishing between them, etc.?*
+*TBD: anything we should add about mixing long-running tasks like services/stream processors and short-running tasks, or distinguishing between them, etc.?*
