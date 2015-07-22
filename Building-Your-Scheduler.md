@@ -1,23 +1,25 @@
 # Introducing the Task Scheduler Object
 
-# The Task Scheduling Loop
+The <code>[TaskScheduler](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/TaskScheduler.html)</code> class defines an object that you can use to optimize the assignment of tasks to leases within a Mesos framework.
+
+## The Task Scheduling Loop
 
 This is the typical task scheduling loop that you perform with the Fenzo task scheduler:
 
 1. You get the latest lease offers from Mesos.
 1. You get the list of tasks you want to assign.
-1. You call the Fenzo task scheduler to schedule tasks to targets.
+1. You call the Fenzo task scheduler to assign tasks to targets.
     1. The task scheduler rejects any old, unused leases that have expired.
     1. The task scheduler combines new and old leases to determine total resource availability.
     1. The task scheduler assigns tasks to targets.
     1. The task scheduler rejects any leases that remain unused and that have expired.
     1. The task scheduler (optionally) launches the autoscaling evaluator, asynchronously.
-    1. The task scheduler returns a report on the task scheduling.
+    1. The task scheduler returns a report on the task assignments.
 1. You check this result for tasks that Fenzo was unable to assign and may need to be reattempted.
 1. You tell Mesos to launch any tasks that Fenzo has successfully assigned to targets.
 1. You return to the beginning and start this process again.
 
-# Building a Task Scheduler Object
+# How to Build a Task Scheduler Object
 
 When you create a task scheduler object, you do so in a way that customizes it for your needs. This section will show you how to do this.
 
@@ -49,11 +51,13 @@ There are many options available to you when you customize your `TaskScheduler` 
 | `.withFitnessGoodEnoughFunction()` | *TBD* |
 | `.withInitialResAllocs()` | *TBD* See: [[Resource Allocation Limits]] |
 | `.withLeaseOfferExpirySecs()` | Use this method to set the expiration time for lease offers. Your task scheduler will reject any lease offers that remain unused if this expiration period from the time of the offer expires. This ensures your scheduler will not hoard unuseful leases. |
-| `.withLeaseRejectAction()` | Use this method to establish a method that your scheduler will call to notify you that it has rejected a lease. |
+| `.withLeaseRejectAction()` | Use this method to establish a method that your task scheduler will call to notify you that it has rejected a lease. |
+
+*TBD: are some of these mandatory and others optional? which are which? Is there a default value for some of these (e.g. withLeaseOfferEspirySecs) if you don't set it during the build?*
 
 ### An Example from the Sample Framework
 
-The sample Fenzo-aware Mesos framework implemented as the <code>[com.netflix.fenzo.samples.SampleFramework](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/samples/SampleFramework.html)</code> Java class gives an example of how to implement a <code>[TaskScheduler](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/TaskScheduler.html)</code> object.
+The sample Fenzo-aware Mesos framework implemented as the <code>[com.netflix.fenzo.samples.SampleFramework](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/samples/SampleFramework.html)</code> Java class gives an example of how to implement a `TaskScheduler` object.
 
     scheduler = new TaskScheduler.Builder()
                 .withLeaseOfferExpirySecs(1000000000)
@@ -67,29 +71,47 @@ The sample Fenzo-aware Mesos framework implemented as the <code>[com.netflix.fen
 
 *TBD: Is Fenzo going to be available on Java8, and if so can we make these code examples simpler?*
 
+*TBD: Why would you have to call declineOffer() in a built action like this; why doesn't the task scheduler do this automatically?*
+
 ## How to Modify Your Task Scheduler After Building It
 
 In addition to those customizations you can make to your task scheduler as you build it, you can also change its behavior after you have built it and while it is operating. These are the `TaskScheduler` methods you can use to modify the behavior of your previously-built `TaskScheduler`:
 
 | **method** | **description** |
 |------------|-----------------|
-| `addOrReplaceAutoScaleRule()` and `removeAutoscaleRule()` | *TBD* See: [[Autoscaling]] |
+| `addOrReplaceAutoScaleRule()` and `removeAutoscaleRule()` | Use these methods to change the autoscale rules you established when you built your task scheduler. See: [[Autoscaling]] |
 | `setAutoscalerCallback()` | *TBD* See: [[Autoscaling]] |
-| `addOrReplaceResAllocs()` and `removeResAllocs()` | *TBD* See: [[Resource Allocation Limits]] |
+| `addOrReplaceResAllocs()` and `removeResAllocs()` | Use these methods to change the resource allocation limits you established when you built your task scheduler. See: [[Resource Allocation Limits]] |
 | `disableVM()` and `disableVMByVMId()` | *TBD* |
 | `enableVM()` | *TBD* |
 | `setActiveVmGroupAttributeName()` | *TBD* |
 | `setActiveVmGroups()` | *TBD* |
 
+*TBD: why is something like setAutoscalerCallback() a method of TaskScheduler, while something like withLeaseRejectAction() is part of the Builder?*
+
+*TBD: what does it mean to "disable" a VM - does it just mean to tell the task scheduler to stop considering it for additional tasks, or does it mean you want the VM to be shut down entirely? Do you have to call enableVM explicitly for every VM that comes up, or does Fenzo become aware of them through the offer list?*
+
+*TBD: what are VM "groups" -- is this autoscale groups or some other sort of grouping?*
+
 # Scheduling Tasks
 
-There are two ways to instruct Fenzo to schedule tasks. *TBD: why?* *TBD: do you have to choose one or the other, or can you launch some tasks one way and some tasks the other way?*
+There are two ways to instruct Fenzo to schedule tasks... *TBD: why?* *TBD: do you have to choose one or the other, or can you launch some tasks one way and some tasks the other way?*
 
 ## Tasks and Leases
 
+*TBD: introductory section*
+
 ### The TaskRequest Object
 
+You describe your task&#8217;s needs by means of an object that implements the <code>[TaskRequest](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/TaskRequest.html)</code> interface.
+
+*TBD: do you have to build this object from scratch and implement the methods of this interface for each variety of task, or is this created in some other way*
+
 ### The VirtualMachineLease Object
+
+You describe each lease request by means of an object that implements the <code>[VirtualMachineLease](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/VirtualMachineLease.html)</code> interface.
+
+*TBD: again, where does this object come from? does Mesos provide it? do you implement it yourself?*
 
 ## Simple Mode: scheduleOnce()
 
@@ -123,9 +145,9 @@ The task scheduler maintains a list of leases that you have passed it by means o
 
 | **method** | **description** |
 |------------|-----------------|
-| `expireAllLeases()` | *TBD* |
-| `expireAllLeasesByVMId()` | *TBD* |
-| `expireLeases() | *TBD* |
+| `expireAllLeases()` | Call this method to instruct the task scheduler to reject all of the unused leases it is currently holding. |
+| `expireAllLeases(hostname)` or `expireAllLeasesByVMId(id)` | Call one of these methods to instruct the task scheduler to reject all of the unused leases it is currently holding that concern resources offered by a particular VM. |
+| `expireLease(leaseID) | Call this method to instruct the task scheduler to reject a particular lease. |
 
 # Discovering the Current System State
 
@@ -133,10 +155,12 @@ The task scheduler maintains a list of leases that you have passed it by means o
 
 | **method** | **description** |
 |------------|-----------------|
-| `getAutoScaleRules()` | *TBD* See: [[Autoscaling]] |
+| `getAutoScaleRules()` | Call this method to get a list of the autoscale rules currently in force on the task scheduler. See: [[Autoscaling]] |
 | `getResAllocs()` | *TBD* See: [[Resource Allocation Limits]] |
-| `getResourceStatus() | *TBD* |
-| `getVmCurrentStates() | *TBD* |
+| `getResourceStatus() | Call this method to get a list of values of all of the resources (such as memory, disk space, and ports) on all of the hosts known to the task scheduler. |
+| `getVmCurrentStates() | Call this to get the status of all known hosts, such as which tasks are running on them, which new tasks are assigned to them, and what resources are available on them. |
+
+*TBD: does getResAllocs() return data about currently-running tasks, currently-running + newly-scheduled tasks, or just newly-scheduled tasks? (Or am I misunderstanding it entirely?)*
 
 ## Governing Autoscaling Actions
 
