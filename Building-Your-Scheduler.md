@@ -82,16 +82,14 @@ In addition to those customizations you can make to your task scheduler as you b
 | `addOrReplaceAutoScaleRule()` and `removeAutoscaleRule()` | Use these methods to change the autoscale rules you established when you built your task scheduler. See: [[Autoscaling]] |
 | `setAutoscalerCallback()` | *TBD* See: [[Autoscaling]] |
 | `addOrReplaceResAllocs()` and `removeResAllocs()` | Use these methods to change the resource allocation limits you established when you built your task scheduler. See: [[Resource Allocation Limits]] |
-| `disableVM()` and `disableVMByVMId()` | *TBD* |
-| `enableVM()` | *TBD* |
-| `setActiveVmGroupAttributeName()` | *TBD* |
-| `setActiveVmGroups()` | *TBD* |
+| `disableVM()` and `disableVMByVMId()` | make a particular host ineligible to accept task assignments |
+| `enableVM()` | make a previously-disabled host eligible to accept task assignments again |
+| `setActiveVmGroupAttributeName()` | set the host attribute that Fenzo uses to determine to which group a host belongs |
+| `setActiveVmGroups()` | establish a set of host groups that are active (hosts that belong to groups not in this list will be disabled, and Fenzo will not attempt to assign hosts to them) &mdash; if you do not call this method, or if you pass it a null List, Fenzo will consider all groups to be active |
 
 *TBD: why is something like setAutoscalerCallback() a method of TaskScheduler, while something like withLeaseRejectAction() is part of the Builder?*
 
-*TBD: what does it mean to "disable" a VM - does it just mean to tell the task scheduler to stop considering it for additional tasks, or does it mean you want the VM to be shut down entirely? Do you have to call enableVM explicitly for every VM that comes up, or does Fenzo become aware of them through the offer list?*
-
-*TBD: what are VM "groups" -- is this autoscale groups or some other sort of grouping?*
+*TBD: Do you have to call enableVM explicitly for every VM that comes up, or does Fenzo become aware of them through the offer list?*
 
 # Scheduling Tasks
 
