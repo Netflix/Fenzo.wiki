@@ -53,7 +53,7 @@ There are many options available to you when you customize your `TaskScheduler` 
 | `.withLeaseOfferExpirySecs()` | Use this method to set the expiration time for lease offers. Your task scheduler will reject any lease offers that remain unused if this expiration period from the time of the offer expires. This ensures your scheduler will not hoard unuseful leases. |
 | `.withLeaseRejectAction()` | Use this method to establish a method that your task scheduler will call to notify you that it has rejected a lease. |
 
-*TBD: are some of these mandatory and others optional? which are which? Is there a default value for some of these (e.g. withLeaseOfferEspirySecs) if you don't set it during the build?*
+*TBD: are some of these mandatory and others optional? which are which? Is there a default value for some of these (e.g. withLeaseOfferExpirySecs) if you don't set it during the build?*
 
 ### An Example from the Sample Framework
 
@@ -156,7 +156,7 @@ The task scheduler maintains a list of leases that you have passed it by means o
 |------------|-----------------|
 | `expireAllLeases()` | Call this method to instruct the task scheduler to reject all of the unused leases it is currently holding. |
 | `expireAllLeases(hostname)` or `expireAllLeasesByVMId(id)` | Call one of these methods to instruct the task scheduler to reject all of the unused leases it is currently holding that concern resources offered by a particular VM. |
-| `expireLease(leaseID) | Call this method to instruct the task scheduler to reject a particular lease. |
+| `expireLease(leaseID)` | Call this method to instruct the task scheduler to reject a particular lease. |
 
 # Discovering the Current System State
 
@@ -166,8 +166,8 @@ Other `TaskScheduler` methods enable you to get insights into the current state 
 |------------|-----------------|
 | `getAutoScaleRules()` | Call this method to get a list of the autoscale rules currently in force on the task scheduler. See: [[Autoscaling]] |
 | `getResAllocs()` | *TBD* See: [[Resource Allocation Limits]] |
-| `getResourceStatus() | Call this method to get a list of values of all of the resources (such as memory, disk space, and ports) on all of the hosts known to the task scheduler. |
-| `getVmCurrentStates() | Call this to get the status of all known hosts, such as which tasks are running on them, which new tasks are assigned to them, and what resources are available on them. |
+| `getResourceStatus()` | Call this method to get a list of values of all of the resources (such as memory, disk space, and ports) on all of the hosts known to the task scheduler. |
+| `getVmCurrentStates()` | Call this to get the status of all known hosts, such as which tasks are running on them, which new tasks are assigned to them, and what resources are available on them. |
 
 *TBD: does getResAllocs() return data about currently-running tasks, currently-running + newly-scheduled tasks, or just newly-scheduled tasks? (Or am I misunderstanding it entirely?)*
 
