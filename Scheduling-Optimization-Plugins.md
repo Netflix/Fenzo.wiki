@@ -14,8 +14,6 @@ A [&ldquo;bin packing&rdquo;](https://en.wikipedia.org/wiki/Bin_packing_problem)
 * **CPU/Memory Bin Packer:** combines the Memory and CPU strategies listed above
 * **CPU/Memory/Network Bin Packer:** combines the Memory, CPU, and Network strategies listed above
 
-*TBD: Is the Network bin packer about bandwidth or about port allocations or about stream locality?*
-
 These scheduling optimizers are available to you as attributes of the <code>[BinPackingFitnessCalculators](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/plugins/BinPackingFitnessCalculators.html)</code> class.
 
 *TBD: how do you incorporate them into your task scheduler?*
