@@ -17,6 +17,20 @@ You may also implement your own constraints if none of these suit your needs.
 
 *TBD: is stream locality accomplished with one of the above constraints or do you do it in some other way?*
 
+# Evaluating a Constraint
+
+*TBD: explain `evaluate()` method, `Result` object*
+
+## Making a Constraint Soft
+
+A `ConstraintEvaluator` by default implements a *hard* constraint, that is, one that either is or is not met, with no middle ground.  However, you may want to include a constraint in a fitness calculation (see [[Scheduling Optimization Plugins]]), in which case you want the evaluation of the constraint expressed as a value on the 0.0&ndash;1.0 fitness scale.
+
+In many cases, this conversion will merely map a constraint failure to 0.0 and a constraint success to 1.0 without any values in-between, but in some cases, such as with the Balanced Host Attribute Constraint described below, converting the constraint into a soft constraint changes its behavior considerably.
+
+*TBD: Why does `BalancedHostAttrConstraint` implement its own `asSoftConstraint()` class method while for other constraints you have to reach outside the class to `AsSoftConstraint.asSotConstraint()` for this functionality? Why don't all `ConstraintEvaluator`s have overridable `asSoftConstraint` methods built-in?*
+
+*TBD: Add a reference to this section (and a summary) to the "Scheduling Optimization Plugins" page*
+
 # Fenzo&#8217; Built-In Constraint Options
 
 *TBD: explain co-tasks (or maybe do this in a subsection just for the BHAC and UHAC constraints), describe the coTasksGetter (takes a task id, returns a Set of Strings, probably also task IDs)*
@@ -68,33 +82,32 @@ In Scenario 3 above, this calculation would result in the following fitness valu
 ## Exclusive Host Constraint
 This constraint ensures that when a task is assigned to a target, it will be the only task assigned to that target.
 
-*TBD*
+When this constraint evaluates a prospective host for a task, if any other task is either running on or assigned to that host, the constraint is not met. Only if the host has no tasks running on it and no tasks assigned to it is this constraint met.
+
+Furthermore, this constraint does something no other constraint does: If a task with an exclusive host constraint is assigned to or running on a target, Fenzo will block any other tasks from being assigned to that target.
+
+*TBD: is this a feature that you can build in to your custom constraints, or is it a one-off?*
 
 ## Host Attribute Value Constraint
 This constraint matches a task with a target that has a particular value for a particular target attribute.
 
-*TBD*
+You pass the constructor for this constraint object two values: the name of the target attribute you want to match, and a function that, given a task ID, will return the value of this target attribute that marks a target as being appropriate for that task.
+
+When this constraint evaluates a target to see if it is appropriate for a task, it calls that function and then checks the value it returns against the value of the attribute on the target. If they match, the constraint is met; otherwise (or if the target does not have such an attribute) the constraint is not met.
 
 ## Unique Host Attribute Constraint
-This constraint schedules a set of tasks so that each task ends up on a target that has a different value for some target attribute that you specify.
+This constraint schedules a set of tasks so that each task ends up on a target that has a different value for some target attribute that you specify (if you do not specify a target attribute, this constraint uses the host name as the target attribute).
 
-*TBD*
+When this constraint evaluates a target to see if it is appropriate for a task, it checks to see whether any of the task&#8217;s co-tasks have already been assigned to a target with the same value for the specified target attribute. If so (or if the target does not have such an attribute), the constraint fails; if not, it succeeds.
+
+You could use this constraint, for example, to assign each task in a group of co-tasks to a different zone. You
+would do this by choosing the `ZoneAttribute` as your specified target attribute when you instantiate this constraint. Note that if there are fewer zones than there are tasks you want to assign, this constraint will eventually evaluate a task as being unsuitable for *every* target and so that task will not be assigned at all.
+
+If that behavior is undesirable, you can convert this constraint into a soft constraint and use it as part of a fitness calculation, rather than using it as a hard thumbs-up/thumbs-down regulator.
 
 # Creating Your Own Constraint Variety
 
 *TBD*
-
-# Evaluating a Constraint
-
-*TBD: explain `evaluate()` method, `Result` object*
-
-## Making a Constraint Soft
-
-A `ConstraintEvaluator` by default implements a *hard* constraint, that is, one that either is or is not met, with no middle ground.  However, you may want to include a constraint in a fitness calculation (see [[Scheduling Optimization Plugins]]), in which case you want the evaluation of the constraint expressed as a value on the 0.0&ndash;1.0 fitness scale.
-
-*TBD: Why does `BalancedHostAttrConstraint` implement its own `asSoftConstraint()` class method while for other constraints you have to reach outside the class to `AsSoftConstraint.asSotConstraint()` for this functionality?*
-
-*TBD: Add a reference to this section (and a summary) to the "Scheduling Optimization Plugins" page*
 
 # Making the Task Scheduler Aware of Your Constraints
 
