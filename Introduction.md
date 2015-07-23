@@ -16,9 +16,13 @@ The Fenzo scheduler selects potential target hosts to assign tasks to based on w
 
 But frequently there are many targets that meet these baseline qualifications. You can fine-tune how the Fenzo scheduler assigns tasks to compatible targets by using Scheduling Optimization Plugins and Constraints. It is also possible to combine multiple plugins and constraints into a single, weighted, task scheduling optimization strategy.
 
+For more information on scheduler options, see [[Building Your Scheduler]].
+
 ### Resource Allocation Limits
 
 *TBD*
+
+For more information, see [[Resource Allocation Limits]].
 
 ### Scheduling Optimization Plugins
 
@@ -32,7 +36,7 @@ A [&ldquo;bin packing&rdquo;](https://en.wikipedia.org/wiki/Bin_packing_problem)
 * **CPU/Memory Bin Packer:** combines the Memory and CPU strategies listed above
 * **CPU/Memory/Network Bin Packer:** combines the Memory, CPU, and Network strategies listed above
 
-*TBD: Is the Network bin packer about bandwidth or about port allocations or about stream locality?*
+For more information, see [[Scheduling Optimization Plugins]].
 
 ### Constraints
 
@@ -51,6 +55,8 @@ You may also implement your own constraints if none of these suit your needs.
 
 *TBD: is stream locality accomplished with one of the above constraints or do you do it in some other way?*
 
+For more information, see [[Constraints]].
+
 ## Autoscaling
 
 Fenzo regulates autoscaling in two ways:
@@ -62,9 +68,13 @@ You may optionally disable the second method; if you do not, it will operate ind
 
 *TBD: how to autoscale tasks/jobs?*
 
+For more information, see [[Autoscaling]].
+
 ## Troubleshooting
 
 *TBD: e.g. how to get visibility into why tasks aren't getting assigned or how efficiently targets are being used*
+
+For more information on troubleshooting, see [[Insights]].
 
 ## Long-Running and Short-Running Tasks
 
