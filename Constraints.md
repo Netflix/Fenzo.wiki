@@ -4,18 +4,7 @@ One way to match hosts to tasks is by means of host constraints. For example, yo
 
 You can decide whether to treat any of these constraints as a *hard* constraint (a simple boolean thumbs-up or thumbs-down) or as a *soft* constraint (a more nuanced measure of acceptability).
 
-The constraint options that are built-in to Fenzo are the following:
-
-* Constraints that operate on single tasks:
-    * **Exclusive Host Constraint:** ensures that when a task is assigned to a host, it will be the only task assigned to that host
-    * **Host Attribute Value Constraint:** matches a task with a host that has a particular value for a particular host attribute
-* Constraints that operate on groups of tasks:
-    * **Unique Host Attribute Constraint:** schedules a set of tasks so that each task ends up on a host that has a different value for some host attribute that you specify
-    * **Balanced Host Attribute Constraint:** schedules a set of tasks so that they are distributed evenly among types of hosts, where the type is determined by the value of a particular host attribute
-
-You may also implement your own constraints if none of these suit your needs.
-
-*TBD: is stream locality accomplished with one of the above constraints or do you do it in some other way?*
+You can use any of a set of constraints that are built-in to Fenzo, and you may also implement your own constraints if none of these suit your needs.
 
 # Evaluating a Constraint
 
@@ -47,6 +36,17 @@ In many cases, this conversion will merely map a constraint failure to 0.0 and a
 *TBD: Add a reference to this section (and a summary) to the "Scheduling Optimization Plugins" page*
 
 # Fenzo&#8217; Built-In Constraint Options
+
+The constraint options that are built-in to Fenzo are the following:
+
+* Constraints that operate on single tasks:
+    * **Exclusive Host Constraint:** ensures that when a task is assigned to a host, it will be the only task assigned to that host
+    * **Host Attribute Value Constraint:** matches a task with a host that has a particular value for a particular host attribute
+* Constraints that operate on groups of tasks:
+    * **Unique Host Attribute Constraint:** schedules a set of tasks so that each task ends up on a host that has a different value for some host attribute that you specify
+    * **Balanced Host Attribute Constraint:** schedules a set of tasks so that they are distributed evenly among types of hosts, where the type is determined by the value of a particular host attribute
+
+*TBD: is stream locality accomplished with one of the above constraints or do you do it in some other way?*
 
 ## Constraints that Operate on Single Tasks
 
