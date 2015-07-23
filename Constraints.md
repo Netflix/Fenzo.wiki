@@ -34,7 +34,7 @@ The following table will help to illustrate this. It illustrates three scenarios
 
 <table>
  <thead>
-  <tr><th rowspan="2">host type</th><th colspan="2">Scenario 1</th><th colspan="2">Scenario 2</th><th colspan="2">Scenario 3</th></tr>
+  <tr><th rowspan="2">host group</th><th colspan="2">Scenario 1</th><th colspan="2">Scenario 2</th><th colspan="2">Scenario 3</th></tr>
   <tr><th>before</th><th>after</th><th>before</th><th>after</th><th>before</th><th>after</th></tr>
  </thead>
  <tfoot>
@@ -49,6 +49,21 @@ The following table will help to illustrate this. It illustrates three scenarios
 </table>
 
 The third scenario requires some explanation. Although the end state after adding another task to a host of the &ldquo;blue&rdquo; type is unbalanced, and although it would be more balanced to add the task to the &ldquo;green&rdquo; group (indeed, this would throw the system back into balance), adding the task to the &ldquo;blue&rdquo; group does not make the system as a whole any *more* unbalanced than it was already. That is to say, the difference between the number of co-tasks on the host with the most such tasks and the number on the host with the least does not change, so the proposed assignment does not further unbalance the system, and so this constraint is not violated.
+
+Note, however, that if you convert this constraint into a *soft* constraint, it becomes more intelligent in situations like these. As a soft constraint, the Balanced Host Attribute Constraint weighs how close a host group would be to having the average number of tasks if a new task were assigned to it. The actual fitness calculation is approximately this:
+
+> `avg` = ⌈(total number of tasks assigned to all groups + 1 for the new task)÷(total number of groups)⌉<br />
+> fitness = [(`avg`)&minus;(number of tasks currently assigned to the prospective group)]÷(`avg`)<br />
+> (or 0.0 if the number of tasks currently assigned to the prospective group exceeds `avg`)
+
+In Scenario 3 above, this calculation would result in the following fitness values, with the &ldquo;green&rdquo; group showing the highest fitness for the new task:
+
+| *host group* | *tasks currently assigned* | *fitness* |
+|--------------|----------------------------|-----------|
+| red          | 3 | (3&minus;3)÷3&nbsp;=&nbsp;0.0 |
+| green        | 1 | (3&minus;1)÷3&nbsp;≈&nbsp;0.67 |
+| blue         | 2 | (3&minus;2)÷3&nbsp;≈&nbsp;0.33 |
+|              | avg = ⌈(3+1+2+1)÷3⌉&nbsp;=&nbsp;3 | |
 
 ## Exclusive Host Constraint
 This constraint ensures that when a task is assigned to a target, it will be the only task assigned to that target.
