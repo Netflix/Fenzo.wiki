@@ -13,21 +13,34 @@ The constraint options that are built-in to Fenzo are the following:
 
 You may also implement your own constraints if none of these suit your needs.
 
-*TBD: how do you establish the set of target attributes you're interested in learning about?*
-
 *TBD: is stream locality accomplished with one of the above constraints or do you do it in some other way?*
 
 # Evaluating a Constraint
 
-*TBD: explain `evaluate()` method, `Result` object*
+*TBD: is this something the reader will ever do, or is evaluation always done internally by the scheduler?*
+
+To evaluate whether a task is appropriate to be assigned to a target, according to the criteria of a particular constraint evaluator, call that evaluator&#8217;s <code>[evaluate()](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/ConstraintEvaluator.html#evaluate-com.netflix.fenzo.TaskRequest-com.netflix.fenzo.VirtualMachineCurrentState-com.netflix.fenzo.TaskTrackerState-)</code> function. You pass that function three parameters:
+
+| **parameter**      | **description** |
+|--------------------|-----------------|
+| `taskRequest`      | a <code>[TaskRequest](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/TaskRequest.html)</code> object that describes the task to be assigned |
+| `targetVM`         | a <code>[VirtualMachineCurrentState](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/VirtualMachineCurrentState.html)</code> object that describes the target |
+| `taskTrackerState` | a <code>[TaskTrackerState](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/TaskTrackerState.html)</code> object that describes the current state of task assignments in the system at large |
+
+The function returns a <code>[Result](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/ConstraintEvaluator.Result.html)</code> object. This object has two methods that you can use to obtain the result of the constraint evaluation:
+
+| **method**           | **description** |
+|----------------------|-----------------|
+| `isSuccessful()`     | returns `true` if the target satisfies the constraint, or `false` otherwise |
+| `getFailureReason()` | returns a string that describes why the target did not satisfy the constraint (or an empty string of the target *did* satisfy the constraint) |
 
 ## Making a Constraint Soft
 
-A `ConstraintEvaluator` by default implements a *hard* constraint, that is, one that either is or is not met, with no middle ground.  However, you may want to include a constraint in a fitness calculation (see [[Scheduling Optimization Plugins]]), in which case you want the evaluation of the constraint expressed as a value on the 0.0&ndash;1.0 fitness scale.
+A `ConstraintEvaluator` by default implements a *hard* constraint, that is, one that either is or is not successful, with no middle ground.  However, you may want to include a constraint in a fitness calculation (see [[Scheduling Optimization Plugins]]), in which case you want the evaluation of the constraint expressed as a value on the 0.0&ndash;1.0 fitness scale.
 
-In many cases, this conversion will merely map a constraint failure to 0.0 and a constraint success to 1.0 without any values in-between, but in some cases, such as with the Balanced Host Attribute Constraint described below, converting the constraint into a soft constraint changes its behavior considerably.
+In many cases, this conversion will merely map a constraint failure to 0.0 and a constraint success to 1.0 without any values in-between, but in some cases, such as with the Balanced Host Attribute Constraint described below, when you convert the constraint into a soft constraint this increases its precision considerably.
 
-*TBD: Why does `BalancedHostAttrConstraint` implement its own `asSoftConstraint()` class method while for other constraints you have to reach outside the class to `AsSoftConstraint.asSotConstraint()` for this functionality? Why don't all `ConstraintEvaluator`s have overridable `asSoftConstraint` methods built-in?*
+*TBD: Why does `BalancedHostAttrConstraint` implement its own `asSoftConstraint()` class method while for other constraints you have to reach outside the class to `AsSoftConstraint.asSoftConstraint()` for this functionality? Why don't all `ConstraintEvaluator`s have overridable `asSoftConstraint` methods built-in?*
 
 *TBD: Add a reference to this section (and a summary) to the "Scheduling Optimization Plugins" page*
 
@@ -107,7 +120,13 @@ If that behavior is undesirable, you can convert this constraint into a soft con
 
 # Creating Your Own Constraint Variety
 
-*TBD*
+To create your own constraint variety, create an object that implements the `ConstraintEvaluator` interface and write its `evaluate()` method to evaluate your chosen constraint.
+
+This method takes three attributes: a description of the task to be assigned, a description of a potential target virtual machine to host the task, and the current status of tasks and task assignments in the system at large. If you need more information than this, you may need to pass it in when your constraint object is constructed or obtain it in some other fashion.
+
+Write your evaluation function to return a `Result` object that indicates whether the constraint was met or not.
+
+If you want your constraint simply to map its hard success/failure to a soft 1.0/0.0 when it is converted into a soft constraint, the existing `AsSoftConstraint` converter will do this automatically. Otherwise, you will also need to create some additional function capable of returning a `VMTaskFitnessCalculator` (a soft constraint) that performs a more nuanced fitness calculation that matches your constraint.
 
 # Making the Task Scheduler Aware of Your Constraints
 
