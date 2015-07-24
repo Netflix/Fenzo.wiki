@@ -44,19 +44,15 @@ There are many options available to you when you customize your `TaskScheduler` 
 | **customization method** | **description** |
 |------------|-----------------|
 | `.disableShortfallEvaluation()` | By default, Fenzo evaluates task assignment failures and assesses pending tasks to make an estimate of whether, and which, additional resources will be needed. This is useful for determining how to scale up resources. But this is an expensive calculation and you can disable it if you do not need it. See: [[Autoscaling]]. |
-| `.withAutoScaleByAttributeName()` | Use this method to indicate which host attribute you want your task scheduler to use in order to distinguish which hosts are in which autoscaling groups. *Also, this must be provided before autoscaling rules can be provided.*  See: [[Autoscaling]]. |
+| `.withAutoScaleByAttributeName()` | Use this method to indicate which host attribute you want your task scheduler to use in order to distinguish which hosts are in which autoscaling groups. You must call this method before you call `.withAutoScaleRule()`. See: [[Autoscaling]]. |
 | `.withAutoScaleDownBalancedByAttributeName()` | *TBD* See: [[Autoscaling]]. |
 | `.withAutoScalerMapHostnameAttributeName()` | *TBD* See: [[Autoscaling]]. |
-| `.withAutoScaleRule()` | Use this method to add an autoscaling rule that governs how your scheduler will autoscale hosts of a certain type. See: [[Autoscaling]]. |
-| `.withFitnessCalculator()` | Use this method to add a fitness calculator that your scheduler will use to compute the suitability of a particular host for a particular task. See: [[TBD]] |
-| `.withFitnessGoodEnoughFunction()` | *TBD* |
+| `.withAutoScaleRule()` | Use this method to add an autoscaling rule that governs how your scheduler will autoscale hosts of a certain type. You must call `withAutoScaleByAttributeName()` before you call this method. See: [[Autoscaling]]. |
+| `.withFitnessCalculator()` | Use this method to add a fitness calculator that your scheduler will use to compute the suitability of a particular host for a particular task. See: [[Scheduling Optimization Plugins]] |
+| `.withFitnessGoodEnoughFunction()` | Use this method to add a thumbs-up/thumbs-down constraint that your scheduler will use to evaluate the suitability of a particular host for a particular task. See: [[Constraints]] |
 | `.withInitialResAllocs()` | *TBD* See: [[Resource Allocation Limits]] |
-| `.withLeaseOfferExpirySecs()` | Use this method to set the expiration time for lease offers. Your task scheduler will reject any lease offers that remain unused if this expiration period from the time of the offer expires. This ensures your scheduler will not hoard unuseful leases. *This defaults to 120 secs.* |
-| `.withLeaseRejectAction()` | Use this method to establish a method that your task scheduler will call to notify you that it has rejected a lease. |
-
-*TBD: are some of these mandatory and others optional? which are which? Is there a default value for some of these (e.g. withLeaseOfferExpirySecs) if you don't set it during the build?*
-
-*Added default value for one of them above, as appropriate. Only the method withLeaseRejectAction() is required.*
+| `.withLeaseOfferExpirySecs()` | Use this method to set the expiration time for resource offers. Your task scheduler will reject any offers that remain unused if this expiration period from the time of the offer expires. This ensures your scheduler will not hoard unuseful offers. The default is 120 seconds. |
+| `.withLeaseRejectAction()` | **Required.** Use this method to establish a method that your task scheduler will call to notify you that it has rejected a resource offer so that you can, in turn, tell Mesos that you are declining the offer. |
 
 ### An Example from the Sample Framework
 
@@ -76,10 +72,6 @@ The sample Fenzo-aware Mesos framework implemented as the <code>[com.netflix.fen
 
 *I will check with the two projects using Fenzo and get back.*
 
-*TBD: Why would you have to call declineOffer() in a built action like this; why doesn't the task scheduler do this automatically?*
-
-*1. Mesos driver is not available inside Fenzo, the driver can change at runtime. 2. Users of Fenzo may want to take some actions around declining the offers.*
-
 ## How to Modify Your Task Scheduler After Building It
 
 In addition to those customizations you can make to your task scheduler as you build it, you can also change its behavior after you have built it and while it is operating. These are the `TaskScheduler` methods you can use to modify the behavior of your previously-built `TaskScheduler`:
@@ -87,7 +79,7 @@ In addition to those customizations you can make to your task scheduler as you b
 | **method** | **description** |
 |------------|-----------------|
 | `addOrReplaceAutoScaleRule()` and `removeAutoscaleRule()` | Use these methods to change the autoscale rules you established when you built your task scheduler. See: [[Autoscaling]] |
-| `setAutoscalerCallback()` | *TBD* See: [[Autoscaling]] |
+| `setAutoscalerCallback()` | The callback you pass to this method receives an indication when an autoscale action happens, telling it which autoscale rule prompted the action and whether the action was to scale up or scale down the autoscale group. See: [[Autoscaling]] |
 | `addOrReplaceResAllocs()` and `removeResAllocs()` | Use these methods to change the resource allocation limits you established when you built your task scheduler. See: [[Resource Allocation Limits]] |
 | `disableVM()` and `disableVMByVMId()` | make a particular host ineligible to accept task assignments |
 | `enableVM()` | make a previously-disabled host eligible to accept task assignments again |
@@ -108,7 +100,7 @@ There are two ways to instruct Fenzo to schedule tasks... *TBD: why?* *TBD: do y
 
 *Only difference is that in the simple mode no task placement optimizations are being sought and therefore no internal state is maintained. From more recent experience, this is not very interesting. Therefore, we may want to deemphasize the simple mode and only focus on the optimization mode being the way to use it. Maybe add a footnote kind of language to say if optimizations are not required, there is no need to call the taskAssigner and taskUnassigner actions.*
 
-## Tasks and Leases
+## Tasks and Offers
 
 *TBD: introductory section*
 
@@ -120,15 +112,15 @@ You describe your task&#8217;s needs by means of an object that implements the <
 
 ### The VirtualMachineLease Object
 
-You describe each lease request by means of an object that implements the <code>[VirtualMachineLease](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/VirtualMachineLease.html)</code> interface.
+You describe each resource offer by means of an object that implements the <code>[VirtualMachineLease](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/VirtualMachineLease.html)</code> interface.
 
 *TBD: again, where does this object come from? does Mesos provide it? do you implement it yourself?*
 
 ## Simple Mode: scheduleOnce()
 
-The <code>[scheduleOnce()](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/TaskScheduler#scheduleOnce-java.util.List-java.util.List-)</code> method accepts a list of those tasks you would like to assign (in the form of `TaskRequest` objects), and a list of newly-offered leases (in the form of `VirtualMachineLease` objects). It then attempts to assign those tasks to hosts, based on both those newly-offered leases it is passed, and any unused and unexpired leases from previous such calls.
+The <code>[scheduleOnce()](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/TaskScheduler#scheduleOnce-java.util.List-java.util.List-)</code> method accepts a list of those tasks you would like to assign (in the form of `TaskRequest` objects), and a list of new resource offers (in the form of `VirtualMachineLease` objects). It then attempts to assign those tasks to hosts, based on both those new offers it is passed, and any unused and unexpired offers from previous such calls.
 
-The Fenzo scheduler keeps track of all of the leases it has been made aware of, so you should never pass this method a lease you have previously passed to it (the method will fail with an `IllegalStateException` if you do). It also concatenates these leases when appropriate. For instance, if one lease says that a host has ports 9020&ndash;9280 available, and a second lease says that a host has ports 8000&ndash;9019 available, Fenzo will understand that the whole 8000&ndash;9280 range is available to a single task.
+The Fenzo scheduler keeps track of all of the resource offers it has been made aware of, so you should never pass this method an offer you have previously passed to it (the method will fail with an `IllegalStateException` if you do). It also concatenates these offers when appropriate. For instance, if one offer says that a host has ports 9020&ndash;9280 available, and a second offer says that a host has ports 8000&ndash;9019 available, Fenzo will understand that the whole 8000&ndash;9280 range is available to a single task.
 
 <code>scheduleOnce()</code> returns a <code>[SchedulingResult](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/SchedulingResult)</code> object.  You can use this object to get a map of which tasks were assigned to which virtual machines, and then can use this assignment map to launch the assigned tasks via Mesos. Here is a simplified example of how you might do this:
 
@@ -136,18 +128,18 @@ The Fenzo scheduler keeps track of all of the leases it has been made aware of, 
     Map<String,VMAssignmentResult> resultMap = schedulingResult.getResultMap();
     /* loop through each assignment in this map of task assignments */
     for(VMAssignmentResult result: resultMap.values()) {
-        /* get the lease offers that have been assigned */
-        List<VirtualMachineLease> leasesUsed = result.getLeasesUsed();
+        /* get the resource offers that have been assigned */
+        List<VirtualMachineLease> offersUsed = result.getLeasesUsed();
         /* create a list of tasks to launch, suitable for Mesos */
         List<Protos.TaskInfo> taskInfos = new ArrayList<>();
         /* convert each task that scheduleOnce() assigned into a
            Mesos-appropriate TaskInfo object and assign it to this list */
         for(TaskAssignmentResult t: result.getTasksAssigned())
-            taskInfos.add(convertToTaskInfo(leasesUsed, t.getTaskId()));
-        /* create a list of lease offers, suitable for Mesos */ 
+            taskInfos.add(convertToTaskInfo(offersUsed, t.getTaskId()));
+        /* create a list of resource offers, suitable for Mesos */ 
         List<Protos.OfferID> offerIDs = new ArrayList<>();
-        /* add to this list each lease offer ID that scheduleOnce() assigned a task to */
-        for(VirtualMachineLease l: leasesUsed)
+        /* add to this list each resource offer ID that scheduleOnce() assigned a task to */
+        for(VirtualMachineLease l: offersUsed)
             offerIDs.add(l.getOffer().getId());
         /* tell Mesos to launch the tasks that scheduleOnce() assigned */
         mesosSchedulerDriver.launchTasks(offerIDs, taskInfos);
@@ -161,15 +153,15 @@ You can also use the list of task assignment failures that is available through 
 
 *TBD: I don't understand what this is all about, what it gains you, what features require it, etc.*
 
-# Managing Leases
+# Managing Resource Offers
 
-The task scheduler maintains a list of leases that you have passed it by means of the `scheduleOnce()` method and that remain unused. It will automatically reject any leases that remain unused longer than the expiration time that you established when you built the task scheduler. But you may also force certain of these leases (or all of them) to expire by calling one of the following `TaskScheduler` methods:
+The task scheduler maintains a list of resource offers that you have passed it by means of the `scheduleOnce()` method and that remain unused. It will automatically reject any offers that remain unused longer than the expiration time that you established when you built the task scheduler. But you may also force certain of these offers (or all of them) to expire by calling one of the following `TaskScheduler` methods:
 
 | **method** | **description** |
 |------------|-----------------|
-| `expireAllLeases()` | Call this method to instruct the task scheduler to reject all of the unused leases it is currently holding. |
-| `expireAllLeases(hostname)` or `expireAllLeasesByVMId(id)` | Call one of these methods to instruct the task scheduler to reject all of the unused leases it is currently holding that concern resources offered by a particular VM. |
-| `expireLease(leaseID)` | Call this method to instruct the task scheduler to reject a particular lease. |
+| `expireAllLeases()` | Call this method to instruct the task scheduler to reject all of the unused offers it is currently holding. |
+| `expireAllLeases(hostname)` or `expireAllLeasesByVMId(id)` | Call one of these methods to instruct the task scheduler to reject all of the unused offers it is currently holding that concern resources offered by a particular VM. |
+| `expireLease(offerID)` | Call this method to instruct the task scheduler to reject a particular offer. |
 
 # Discovering the Current System State
 
