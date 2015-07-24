@@ -54,6 +54,7 @@ The constraint options that are built-in to Fenzo are the following:
 You may also implement your own constraints if none of these suit your needs.
 
 *TBD: is stream locality accomplished with one of the above constraints or do you do it in some other way?*
+
 *Stream locality is specific to one project, Mantis. We should not include it in here, it was an example that was forward looking, not implemented yet.*
 
 For more information, see [[Constraints]].
@@ -68,6 +69,7 @@ Fenzo regulates autoscaling in two ways:
 You may optionally disable the second method; if you do not, it will operate independently from the first method and may initiate autoscale-up actions even within the first method&#8217;s cooldown period. *Perhaps this paragraph doesn't belong in the introduction but in the deeper discussion.*
 
 *TBD: how to autoscale tasks/jobs?*
+
 *Autoscaling of tasks/jobs is outside of Fenzo, so exclude that from here*
 
 For more information, see [[Autoscaling]].
@@ -75,6 +77,7 @@ For more information, see [[Autoscaling]].
 ## Troubleshooting
 
 *TBD: e.g. how to get visibility into why tasks aren't getting assigned or how efficiently targets are being used*
+
 *The scheduling assignments result contains all assignment failures encountered by each task that found no successful allocation. That is available in the result obtained from the main scheduling method scheduleOnce() in TaskScheduler.*
 For more information on troubleshooting, see [[Insights]].
 
