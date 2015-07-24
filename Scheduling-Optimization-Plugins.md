@@ -16,8 +16,6 @@ A [&ldquo;bin packing&rdquo;](https://en.wikipedia.org/wiki/Bin_packing_problem)
 
 These scheduling optimizers are available to you as attributes of the <code>[BinPackingFitnessCalculators](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/plugins/BinPackingFitnessCalculators.html)</code> class.
 
-*TBD: how do you incorporate them into your task scheduler?*
-
 ## CPU Bin Packer &mdash; `cpuBinPacker`
 
 The CPU bin packer returns a value indicating how close a particular host would be to utilizing its full CPU capacity if a particular task were assigned to the host.  The exact calculation is:
@@ -53,6 +51,10 @@ The CPU/memory bin packer combines the results from the CPU and memory bin packi
 The CPU/memory/network bin packer combines the results from the CPU, memory, and network bin packing calculations (as described above), weighting each calculation equally, in order to come up with its own fitness calculation.  The exact calculation is:
 
 > cpuMemoryNetworkFitness = (cpuFitness + memoryFitness + networkFitness) / 3.0
+
+## Using Constraints as Scheduling Optimizers
+
+You can also use a Constraint as though it were a scheduling optimizer by converting it into an object that implements the `VMTaskFitnessCalculator` interface. See [[Making a Constraint Soft|Constraints#making-a-constraint-soft]] on the [[Constraints]] page for detailed instructions on how to do this.
 
 # Building Your Own Scheduling Optimization Plugin
 
