@@ -1,7 +1,11 @@
 Fenzo regulates autoscaling in two ways:
 
 1. by applying Fenzo’s resource shortfall evaluation to estimate resource needs based on the current task workload
-2. by applying a set of rules specific to each autoscaling group that specify the minimum and maximum number of idle hosts to allow and the cooldown period between autoscaling actions in which other such actions are forbidden
+2. by defining a set of autoscaling groups and then applying a set of rules, each specific to one such group, that specify the minimum and maximum number of idle hosts to allow and the cooldown period between autoscaling actions in which other such actions are forbidden
+
+You may instruct Fenzo to use either or both of these methods.
+
+*TBD: is there actually any situation in which you wouldn't define autoscale rules but would use the shortfall evaluator? If so, how would groups scale down?*
 
 # Shortfall Evaluation
 
@@ -25,26 +29,57 @@ You define an autoscale rule by means of an object that implements the <code>[Au
 | `getRuleName()`              | `String`    | Return the value of the host attribute that defines this autoscale group, the attribute you set when you built your task scheduler by means of its builder&#8217;s `withAutoScaleByAttributeName()` method (see below). This name will be available to your autoscale callback by means of its <code>[AutoScaleAction](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/AutoScaleAction.html)</code>-implementing parameter. |
 | `idleMachineTooSmall(lease)` | `boolean`   | This method is passed a <code>[VirtualMachineLease](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/VirtualMachineLease.html)</code> object that describes an unused host. Return `true` if that host has sufficient resources to be considered an idle but potentially-useful host; return `false` if that host will not be sufficient for the tasks assigned to this autoscale group and therefore should not be considered as one of the idle hosts. |
 
-## Adding Rules to Your Task Scheduler at Build Time
+## Defining Your Autoscale Groups
 
-To build a task scheduler with custom autoscale rules, call its builder methods as follows:
+Typically, you want to autoscale different sorts of hosts in different ways. To do this, you divide hosts into groups and apply different autoscale rules to each group. To define a group, you must identify (or create) a host attribute that uniquely defines which hosts belong to which group, so that every host in a particular group has the same value for that attribute, and no host in any other group has that value for that attribute. That is to say, every host must belong to a single group.
+
+You always define your autoscale groups when you build your task scheduler, by means of its builder methods, like this:
 
     myScheduler = new TaskScheduler.Builder()
                                    .withAutoScaleByAttributeName(someAttributeName)
-                                   .withAutoScaleDowBalancedByAttributeName(TBD)
-                                   .withAutoScalerMapHostnameAttributeName(TBD)
-                                   .withAutoScaleRule(someRule)
-                                   .withAutoScaleRule(anotherRule)
-                                   .setAutoscalerCallback(TBD)
                                    ⋮
                                    .build();
 
-The following table explains the task scheduler builder methods that concern autoscaling.
+## Additional Autoscaler Build-Time Options
+
+You can modify Fenzo&#8217;s autoscaling process with some additional build-time methods:
+
+    myScheduler = new TaskScheduler.Builder()
+                                   .withAutoScaleByAttributeName(someAttributeName)
+                                   .withAutoScaleDownBalancedByAttributeName(someAttributeName) // optional
+                                   .withAutoScalerMapHostnameAttributeName(TBD)                 // optional
+                                   .setAutoscalerCallback(TBD)                                  // optional ?TBD
+                                   ⋮
+                                   .build();
+
+The following table explains these methods:
 
 | **method** | **description** |
 |------------|-----------------|
-| `.withAutoScaleByAttributeName()` | Call this method to set which host attribute Fenzo will use to determine which autoscale rules apply to which hosts. Each unique value for this attribute will define a group of hosts that has its own autoscale rule. |
-| `.withAutoScaleDowBalancedByAttributeName()` | Call this method to tell the autoscaler to try to maintain a balance of host varieties when it scales down a cluster. Pass the method a host attribute, and the autoscaler will attempt to scale down in such a way as to maintain a similar number of hosts with each value for that attribute. |
+| `.withAutoScaleDownBalancedByAttributeName()` | Call this method to tell the autoscaler to try to maintain a balance of host varieties when it scales down a cluster. Pass the method a host attribute, and the autoscaler will attempt to scale down in such a way as to maintain a similar number of hosts with each value for that attribute. |
 | `.withAutoScalerMapHostnameAttributeName()` | *TBD: I can't make heads or tales of this one* |
-| `.withAutoScaleRule()` | Pass this method an object that implements the `AutoScaleRule` interface that describes an autoscale rule and the Fenzo autoscaler will apply this rule to the hosts to which it applies. You define which rule applies to which group of hosts by means of the rule&#8217;s `getRuleName()` method which returns the value of the host attribute you defined with `.withAutoScaleByAttributeName()` for all hosts in the group the rule applies to. |
 | `.setAutoscalerCallback()` | *TBD: is this responsible for doing the autoscaling, or is it just a notification sort of thing* |
+
+## Adding Rules to Your Task Scheduler at Build Time
+
+To build a task scheduler with custom autoscale rules, call its `withAutoScaleRule()` builder method. Pass this method an object that implements the `AutoScaleRule` interface that describes an autoscale rule. The Fenzo autoscaler will apply this rule to the hosts in the group to which it applies. You define which rule applies to which group of hosts by means of the rule&#8217;s `getRuleName()` method, which returns the value of the host attribute you defined with `.withAutoScaleByAttributeName()` for all hosts in the group the rule applies to.
+
+You add this method in the builder chain as follows:
+
+    myScheduler = new TaskScheduler.Builder()
+                                   .withAutoScaleByAttributeName(someAttributeName)
+                                   .withAutoScaleRule(someRule)
+                                   .withAutoScaleRule(anotherRule)
+                                   ⋮
+                                   .build();
+## Adding or Changing Your Autoscale Rules at Run Time
+
+The following `TaskScheduler` methods allow you to add or change the autoscale rules in force on an already-built task scheduler:
+
+| **method** | **description** |
+| `getAutoScaleRules()` | |
+| `setAutoscalerCallback()` | |
+| `addOrReplaceAutoScaleRule()` | |
+| `removeAutoScaleRule()` | |
+
+*TBD: what happens if an autoscale group does not have any rule that applies to it?*
