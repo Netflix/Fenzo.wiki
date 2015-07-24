@@ -1,22 +1,23 @@
 # Introducing the Task Scheduler Object
 
-The <code>[TaskScheduler](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/TaskScheduler.html)</code> class defines an object that you can use to optimize the assignment of tasks to leases within a Mesos framework.
+The <code>[TaskScheduler](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/TaskScheduler.html)</code> class defines an object that you can use to optimize the assignment of tasks to hosts within a Mesos framework.
 
 ## The Task Scheduling Loop
 
 This is the typical task scheduling loop that you perform with the Fenzo task scheduler:
 
-1. You get the latest lease offers from Mesos.
+1. You get the latest resource offers from Mesos.
 1. You get the list of tasks you want to assign.
-1. You call the Fenzo task scheduler to assign tasks to targets.
-    1. The task scheduler rejects any old, unused leases that have expired.
-    1. The task scheduler combines new and old leases to determine total resource availability.
-    1. The task scheduler assigns tasks to targets.
-    1. The task scheduler rejects any leases that remain unused and that have expired.
+1. You call the Fenzo task scheduler to assign tasks to hosts.
+    1. The task scheduler rejects any old, unused offers that have expired.
+    1. The task scheduler combines new and old offers to determine total resource availability.
+    1. The task scheduler assigns tasks to hosts.
+    1. The task scheduler rejects any offers that remain unused and that have expired.
     1. The task scheduler (optionally) launches the autoscaling evaluator, asynchronously.
     1. The task scheduler returns a report on the task assignments.
 1. You check this result for tasks that Fenzo was unable to assign and may need to be reattempted.
-1. You tell Mesos to launch any tasks that Fenzo has successfully assigned to targets. *Also, call Fenzo's taskAssigner for each task launched.*
+1. You tell Mesos to launch any tasks that Fenzo has successfully assigned to hosts.
+1. You call Fenzo&#8217;s `taskAssigner` for each task that you launch.
 1. You return to the beginning and start this process again.
 
 # How to Build a Task Scheduler Object
@@ -43,11 +44,11 @@ There are many options available to you when you customize your `TaskScheduler` 
 | **customization method** | **description** |
 |------------|-----------------|
 | `.disableShortfallEvaluation()` | By default, Fenzo evaluates task assignment failures and assesses pending tasks to make an estimate of whether, and which, additional resources will be needed. This is useful for determining how to scale up resources. But this is an expensive calculation and you can disable it if you do not need it. See: [[Autoscaling]]. |
-| `.withAutoScaleByAttributeName()` | Use this method to indicate which target attribute you want your task scheduler to use in order to distinguish which targets are in which autoscaling groups. *Also, this must be provided before autoscaling rules can be provided.*  See: [[Autoscaling]]. |
+| `.withAutoScaleByAttributeName()` | Use this method to indicate which host attribute you want your task scheduler to use in order to distinguish which hosts are in which autoscaling groups. *Also, this must be provided before autoscaling rules can be provided.*  See: [[Autoscaling]]. |
 | `.withAutoScaleDownBalancedByAttributeName()` | *TBD* See: [[Autoscaling]]. |
 | `.withAutoScalerMapHostnameAttributeName()` | *TBD* See: [[Autoscaling]]. |
 | `.withAutoScaleRule()` | Use this method to add an autoscaling rule that governs how your scheduler will autoscale hosts of a certain type. See: [[Autoscaling]]. |
-| `.withFitnessCalculator()` | Use this method to add a fitness calculator that your scheduler will use to compute the suitability of a particular target for a particular task. See: [[TBD]] |
+| `.withFitnessCalculator()` | Use this method to add a fitness calculator that your scheduler will use to compute the suitability of a particular host for a particular task. See: [[TBD]] |
 | `.withFitnessGoodEnoughFunction()` | *TBD* |
 | `.withInitialResAllocs()` | *TBD* See: [[Resource Allocation Limits]] |
 | `.withLeaseOfferExpirySecs()` | Use this method to set the expiration time for lease offers. Your task scheduler will reject any lease offers that remain unused if this expiration period from the time of the offer expires. This ensures your scheduler will not hoard unuseful leases. *This defaults to 120 secs.* |
@@ -125,9 +126,9 @@ You describe each lease request by means of an object that implements the <code>
 
 ## Simple Mode: scheduleOnce()
 
-The <code>[scheduleOnce()](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/TaskScheduler#scheduleOnce-java.util.List-java.util.List-)</code> method accepts a list of those tasks you would like to assign (in the form of `TaskRequest` objects), and a list of newly-offered leases (in the form of `VirtualMachineLease` objects). It then attempts to assign those tasks to targets, based on both those newly-offered leases it is passed, and any unused and unexpired leases from previous such calls.
+The <code>[scheduleOnce()](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/TaskScheduler#scheduleOnce-java.util.List-java.util.List-)</code> method accepts a list of those tasks you would like to assign (in the form of `TaskRequest` objects), and a list of newly-offered leases (in the form of `VirtualMachineLease` objects). It then attempts to assign those tasks to hosts, based on both those newly-offered leases it is passed, and any unused and unexpired leases from previous such calls.
 
-The Fenzo scheduler keeps track of all of the leases it has been made aware of, so you should never pass this method a lease you have previously passed to it (the method will fail with an `IllegalStateException` if you do). It also concatenates these leases when appropriate. For instance, if one lease says that a target has ports 9020&ndash;9280 available, and a second lease says that a target has ports 8000&ndash;9019 available, Fenzo will understand that the whole 8000&ndash;9280 range is available to a single task.
+The Fenzo scheduler keeps track of all of the leases it has been made aware of, so you should never pass this method a lease you have previously passed to it (the method will fail with an `IllegalStateException` if you do). It also concatenates these leases when appropriate. For instance, if one lease says that a host has ports 9020&ndash;9280 available, and a second lease says that a host has ports 8000&ndash;9019 available, Fenzo will understand that the whole 8000&ndash;9280 range is available to a single task.
 
 <code>scheduleOnce()</code> returns a <code>[SchedulingResult](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/SchedulingResult)</code> object.  You can use this object to get a map of which tasks were assigned to which virtual machines, and then can use this assignment map to launch the assigned tasks via Mesos. Here is a simplified example of how you might do this:
 
