@@ -1,4 +1,4 @@
-You tell the Fenzo scheduler how best to match targets to tasks by using scheduling optimization plugins. You can write your own, or use those that are part of Fenzo.
+You tell the Fenzo scheduler how best to match hosts to tasks by using scheduling optimization plugins. You can write your own, or use those that are part of Fenzo.
 
 You incorporate a scheduling optimizer when you build your task scheduler by calling its builder&#8217;s <code>[.withFitnessCalculator()](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/TaskScheduler.Builder.html#withFitnessCalculator-com.netflix.fenzo.VMTaskFitnessCalculator-)</code> method. That method takes a scheduling optimization plugin object, that is, one that implements the <code>[VMTaskFitnessCalculator](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/VMTaskFitnessCalculator.html)</code> interface.
 
@@ -22,7 +22,7 @@ The CPU bin packer returns a value indicating how close a particular host would 
 
 > cpuFitness = (number of CPUs already in use or assigned to tasks on the host + number of CPUs that would be used by the proposed task) ÷ (total number of CPUs on the host)
 
-If a proposed task will use all of the remaining CPUs on a host, this returns 1.0, indicating that by CPU bin packing standards, the host is a perfect target for the task. If not, it returns some positive number less than 1.0 indicating how well this task promotes a CPU bin packing strategy.
+If a proposed task will use all of the remaining CPUs on a host, this returns 1.0, indicating that by CPU bin packing standards, the host is a perfect fit for the task. If not, it returns some positive number less than 1.0 indicating how well this task promotes a CPU bin packing strategy.
 
 ## Memory Bin Packer &mdash; `memoryBinPacker`
 
@@ -30,7 +30,7 @@ The memory bin packer returns a value indicating how close a particular host wou
 
 > memoryFitness = (amount of memory already in use or assigned to tasks on the host + amount of memory that would be used by the proposed task) ÷ (total amount of memory on the host)
 
-If a proposed task will use all of the remaining memory on a host, this returns 1.0, indicating that by memory bin packing standards, the host is a perfect target for the task. If not, it returns some positive number less than 1.0 indicating how well this task promotes a memory bin packing strategy.
+If a proposed task will use all of the remaining memory on a host, this returns 1.0, indicating that by memory bin packing standards, the host is a perfect fit for the task. If not, it returns some positive number less than 1.0 indicating how well this task promotes a memory bin packing strategy.
 
 ## Network Bin Packer &mdash; `networkBinPacker`
 
@@ -38,7 +38,7 @@ The network bin packer returns a value indicating how close a particular host wo
 
 > networkFitness = (amount of bandwidth already in use or assigned to tasks on the host + amount of bandwidth that would be used by the proposed task) ÷ (total amount of bandwidth available to the host)
 
-If a proposed task will use all of the remaining bandwidth available to a host, this returns 1.0, indicating that by network bin packing standards, the host is a perfect target for the task. If not, it returns some positive number less than 1.0 indicating how well this task promotes a network bin packing strategy.
+If a proposed task will use all of the remaining bandwidth available to a host, this returns 1.0, indicating that by network bin packing standards, the host is a perfect fit for the task. If not, it returns some positive number less than 1.0 indicating how well this task promotes a network bin packing strategy.
 
 ## CPU/Memory Bin Packer &mdash; `cpuMemBinPacker`
 
@@ -64,16 +64,16 @@ You can build your own scheduling optimization plugin either by combining existi
 
 The core of the `VMTaskFitnessCalculator` interface is its <code>[calculateFitness()](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/VMTaskFitnessCalculator.html#calculateFitness-com.netflix.fenzo.TaskRequest-com.netflix.fenzo.VirtualMachineCurrentState-com.netflix.fenzo.TaskTrackerState-)</code> method.
 
-This method returns a value between 0.0 and 1.0 to indicate how fit a particular task is for a particular target virtual machine. 0.0 indicates no fit; 1.0 indicates a perfect fit.
+This method returns a value between 0.0 and 1.0 to indicate how fit a particular task is for a particular host. 0.0 indicates no fit; 1.0 indicates a perfect fit.
 
-This method does not have to check to see that the proposed target has sufficient resources for the proposed task. It can assume that this has already been done.
+This method does not have to check to see that the proposed host has sufficient resources for the proposed task. It can assume that this has already been done.
 
 The `calculateFitness()` method takes the following parameters:
 
 | **parameter**      | **description** |
 |--------------------|-----------------|
-| `taskRequest`      | the task to evaluate for fitness with the virtual machine target |
-| `targetVM`         | the virtual machine target to evaluate for fitness with the task |
+| `taskRequest`      | the task to evaluate for fitness with the host |
+| `targetVM`         | the host to evaluate for fitness with the task |
 | `taskTrackerState` | an object that contains information about all tasks that are currently running or that have already been assigned by the task scheduler |
 
 ## Combining Existing Scheduling Optimization Plugins
