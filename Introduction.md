@@ -6,7 +6,7 @@ Fenzo implements a task scheduler for tasks that run in a cluster. It lets Mesos
 
 You have a variety of options when you first initialize, or *build*, your Fenzo scheduler.
 
-* **Shortfall Evaluation:** The Fenzo scheduler will estimate, based on task assignment failures, by how many hosts your cluster is currently undershooting its needs. This is an expensive calculation, and so you may optionally disable shortfall evaluation if you are using another set of autoscaling criteria.
+* **Shortfall Evaluation:** The Fenzo scheduler will estimate, based on task assignment failures, by how many hosts your cluster is currently undershooting its needs. This is an expensive calculation, and so you may optionally disable shortfall evaluation if you are using another set of autoscaling criteria. *This looks like it should be part of the next item, inside Autoscaling*
 * **Autoscaling:** You can tell the Fenzo scheduler the circumstances under which it should perform autoscaling and what criteria it should use to make autoscaling decisions.
 * **Lease Expiry:** You can tell the Fenzo scheduler how long to hold on to an unused resource offer before discarding it.
 * **Fitness:** You can tell the Fenzo scheduler how it should evaluate targets to determine how well suited they are for tasks.
@@ -54,6 +54,7 @@ The constraint options that are built-in to Fenzo are the following:
 You may also implement your own constraints if none of these suit your needs.
 
 *TBD: is stream locality accomplished with one of the above constraints or do you do it in some other way?*
+*Stream locality is specific to one project, Mantis. We should not include it in here, it was an example that was forward looking, not implemented yet.*
 
 For more information, see [[Constraints]].
 
@@ -67,13 +68,14 @@ Fenzo regulates autoscaling in two ways:
 You may optionally disable the second method; if you do not, it will operate independently from the first method and may initiate autoscale-up actions even within the first method&#8217;s cooldown period. *Perhaps this paragraph doesn't belong in the introduction but in the deeper discussion.*
 
 *TBD: how to autoscale tasks/jobs?*
+*Autoscaling of tasks/jobs is outside of Fenzo, so exclude that from here*
 
 For more information, see [[Autoscaling]].
 
 ## Troubleshooting
 
 *TBD: e.g. how to get visibility into why tasks aren't getting assigned or how efficiently targets are being used*
-
+*The scheduling assignments result contains all assignment failures encountered by each task that found no successful allocation. That is available in the result obtained from the main scheduling method scheduleOnce() in TaskScheduler.*
 For more information on troubleshooting, see [[Insights]].
 
 ## Long-Running and Short-Running Tasks
