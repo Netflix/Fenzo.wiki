@@ -9,12 +9,12 @@ You have a variety of options when you first initialize, or *build*, your Fenzo 
 * **Shortfall Evaluation:** The Fenzo scheduler will estimate, based on task assignment failures, by how many hosts your cluster is currently undershooting its needs. This is an expensive calculation, and so you may optionally disable shortfall evaluation if you are using another set of autoscaling criteria. *This looks like it should be part of the next item, inside Autoscaling*
 * **Autoscaling:** You can tell the Fenzo scheduler the circumstances under which it should perform autoscaling and what criteria it should use to make autoscaling decisions.
 * **Lease Expiry:** You can tell the Fenzo scheduler how long to hold on to an unused resource offer before discarding it.
-* **Fitness:** You can tell the Fenzo scheduler how it should evaluate targets to determine how well suited they are for tasks.
+* **Fitness:** You can tell the Fenzo scheduler how it should evaluate hosts to determine how well suited they are for tasks.
 * **Resource Allocation Limits:** *TBD*
 
-The Fenzo scheduler selects potential target hosts to assign tasks to based on whether the targets have sufficient resources to successfully execute the tasks. Each task has its own resource requirements, each target offer lists its available resources, and Fenzo maintains an accounting for what resources are available and which are already assigned on each host.
+The Fenzo scheduler selects potential hosts to assign tasks to based on whether the hosts have sufficient resources to successfully execute the tasks. Each task has its own resource requirements, each host offer lists its available resources, and Fenzo maintains an accounting for what resources are available and which are already assigned on each host.
 
-But frequently there are many targets that meet these baseline qualifications. You can fine-tune how the Fenzo scheduler assigns tasks to compatible targets by using Scheduling Optimization Plugins and Constraints. It is also possible to combine multiple plugins and constraints into a single, weighted, task scheduling optimization strategy.
+But frequently there are many hosts that meet these baseline qualifications. You can fine-tune how the Fenzo scheduler assigns tasks to compatible hosts by using Scheduling Optimization Plugins and Constraints. It is also possible to combine multiple plugins and constraints into a single, weighted, task scheduling optimization strategy.
 
 For more information on scheduler options, see [[Building Your Scheduler]].
 
@@ -26,7 +26,7 @@ For more information, see [[Resource Allocation Limits]].
 
 ### Scheduling Optimization Plugins
 
-You tell the Fenzo scheduler how best to match targets to tasks by using scheduling optimization plugins. You can write your own, or use those that are part of Fenzo.
+You tell the Fenzo scheduler how best to match hosts to tasks by using scheduling optimization plugins. You can write your own, or use those that are part of Fenzo.
 
 A [&ldquo;bin packing&rdquo;](https://en.wikipedia.org/wiki/Bin_packing_problem) scheduling optimizer attempts to maximize the resource use on a host before distributing tasks to another host. This reduces the number of hosts required and makes it easier to scale down clusters. There are several bin packing fitness calculator plugins that are already built-in to Fenzo:
 
@@ -40,16 +40,16 @@ For more information, see [[Scheduling Optimization Plugins]].
 
 ### Constraints
 
-Another way to match targets to tasks is by means of target constraints. For example, your task may demand that it is the only task to be running on the host, or that it run on a host of a particular type, or that a certain set of tasks each runs in a different zone or on a different host.
+Another way to match hosts to tasks is by means of host constraints. For example, your task may demand that it is the only task to be running on the host, or that it run on a host of a particular type, or that a certain set of tasks each runs in a different zone or on a different host.
 
 You can decide whether to treat any of these constraints as a *hard* constraint (a simple boolean thumbs-up or thumbs-down) or as a *soft* constraint (a more nuanced measure of acceptability).
 
 The constraint options that are built-in to Fenzo are the following:
 
 * **Balanced Host Attribute Constraint:** schedules a set of tasks so that they are distributed evenly among types of hosts, where the type is determined by the values of particular host attributes
-* **Exclusive Host Constraint:** ensures that when a task is assigned to a target, it will be the only task assigned to that target
-* **Host Attribute Value Constraint:** matches a task with a target that has a particular value for a particular target attribute
-* **Unique Host Attribute Constraint:** schedules a set of tasks so that each task ends up on a target that has a different value for some target attribute that you specify
+* **Exclusive Host Constraint:** ensures that when a task is assigned to a host, it will be the only task assigned to that host
+* **Host Attribute Value Constraint:** matches a task with a host that has a particular value for a particular host attribute
+* **Unique Host Attribute Constraint:** schedules a set of tasks so that each task ends up on a host that has a different value for some host attribute that you specify
 
 You may also implement your own constraints if none of these suit your needs.
 
@@ -76,7 +76,7 @@ For more information, see [[Autoscaling]].
 
 ## Troubleshooting
 
-*TBD: e.g. how to get visibility into why tasks aren't getting assigned or how efficiently targets are being used*
+*TBD: e.g. how to get visibility into why tasks aren't getting assigned or how efficiently hosts are being used*
 
 *The scheduling assignments result contains all assignment failures encountered by each task that found no successful allocation. That is available in the result obtained from the main scheduling method scheduleOnce() in TaskScheduler.*
 
