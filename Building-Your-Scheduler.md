@@ -16,7 +16,7 @@ This is the typical task scheduling loop that you perform with the Fenzo task sc
     1. The task scheduler (optionally) launches the autoscaling evaluator, asynchronously.
     1. The task scheduler returns a report on the task assignments.
 1. You check this result for tasks that Fenzo was unable to assign and may need to be reattempted.
-1. You tell Mesos to launch any tasks that Fenzo has successfully assigned to targets.
+1. You tell Mesos to launch any tasks that Fenzo has successfully assigned to targets. *Also, call Fenzo's taskAssigner for each task launched.*
 1. You return to the beginning and start this process again.
 
 # How to Build a Task Scheduler Object
@@ -43,17 +43,19 @@ There are many options available to you when you customize your `TaskScheduler` 
 | **customization method** | **description** |
 |------------|-----------------|
 | `.disableShortfallEvaluation()` | By default, Fenzo evaluates task assignment failures and assesses pending tasks to make an estimate of whether, and which, additional resources will be needed. This is useful for determining how to scale up resources. But this is an expensive calculation and you can disable it if you do not need it. See: [[Autoscaling]]. |
-| `.withAutoScaleByAttributeName()` | Use this method to indicate which target attribute you want your task scheduler to use in order to distinguish which targets are in which autoscaling groups. See: [[Autoscaling]]. |
+| `.withAutoScaleByAttributeName()` | Use this method to indicate which target attribute you want your task scheduler to use in order to distinguish which targets are in which autoscaling groups. *Also, this must be provided before autoscaling rules can be provided.*  See: [[Autoscaling]]. |
 | `.withAutoScaleDownBalancedByAttributeName()` | *TBD* See: [[Autoscaling]]. |
 | `.withAutoScalerMapHostnameAttributeName()` | *TBD* See: [[Autoscaling]]. |
 | `.withAutoScaleRule()` | Use this method to add an autoscaling rule that governs how your scheduler will autoscale hosts of a certain type. See: [[Autoscaling]]. |
 | `.withFitnessCalculator()` | Use this method to add a fitness calculator that your scheduler will use to compute the suitability of a particular target for a particular task. See: [[TBD]] |
 | `.withFitnessGoodEnoughFunction()` | *TBD* |
 | `.withInitialResAllocs()` | *TBD* See: [[Resource Allocation Limits]] |
-| `.withLeaseOfferExpirySecs()` | Use this method to set the expiration time for lease offers. Your task scheduler will reject any lease offers that remain unused if this expiration period from the time of the offer expires. This ensures your scheduler will not hoard unuseful leases. |
+| `.withLeaseOfferExpirySecs()` | Use this method to set the expiration time for lease offers. Your task scheduler will reject any lease offers that remain unused if this expiration period from the time of the offer expires. This ensures your scheduler will not hoard unuseful leases. *This defaults to 120 secs.* |
 | `.withLeaseRejectAction()` | Use this method to establish a method that your task scheduler will call to notify you that it has rejected a lease. |
 
 *TBD: are some of these mandatory and others optional? which are which? Is there a default value for some of these (e.g. withLeaseOfferExpirySecs) if you don't set it during the build?*
+
+*Added default value for one of them above, as appropriate. Only the method withLeaseRejectAction() is required.*
 
 ### An Example from the Sample Framework
 
@@ -71,7 +73,11 @@ The sample Fenzo-aware Mesos framework implemented as the <code>[com.netflix.fen
 
 *TBD: Is Fenzo going to be available on Java8, and if so can we make these code examples simpler?*
 
+*I will check with the two projects using Fenzo and get back.*
+
 *TBD: Why would you have to call declineOffer() in a built action like this; why doesn't the task scheduler do this automatically?*
+
+*1. Mesos driver is not available inside Fenzo, the driver can change at runtime. 2. Users of Fenzo may want to take some actions around declining the offers.*
 
 ## How to Modify Your Task Scheduler After Building It
 
@@ -89,11 +95,17 @@ In addition to those customizations you can make to your task scheduler as you b
 
 *TBD: why is something like setAutoscalerCallback() a method of TaskScheduler, while something like withLeaseRejectAction() is part of the Builder?*
 
+*An oversight, setAutoscalerCallback() should've been in the builder as well. I will add it soon.*
+
 *TBD: Do you have to call enableVM explicitly for every VM that comes up, or does Fenzo become aware of them through the offer list?*
+
+*All VMs are enabled as they are identified through the offer list. They need to be enabled only if they were disabled before.*
 
 # Scheduling Tasks
 
 There are two ways to instruct Fenzo to schedule tasks... *TBD: why?* *TBD: do you have to choose one or the other, or can you launch some tasks one way and some tasks the other way?*
+
+*Only difference is that in the simple mode no task placement optimizations are being sought and therefore no internal state is maintained. From more recent experience, this is not very interesting. Therefore, we may want to deemphasize the simple mode and only focus on the optimization mode being the way to use it. Maybe add a footnote kind of language to say if optimizations are not required, there is no need to call the taskAssigner and taskUnassigner actions.*
 
 ## Tasks and Leases
 
