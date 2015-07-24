@@ -58,14 +58,8 @@ For more information, see [[Constraints]].
 
 Fenzo regulates autoscaling in two ways:
 
-1. by applying a set of rules specific to each autoscaling group that specify the minimum and maximum number of idle hosts to allow and the cooldown period between autoscaling actions in which other such actions are forbidden
-2. by applying Fenzo&#8217;s resource shortfall analysis calculation to estimate resource needs based on the current task workload
-
-You may optionally disable the second method; if you do not, it will operate independently from the first method and may initiate autoscale-up actions even within the first method&#8217;s cooldown period. *Perhaps this paragraph doesn't belong in the introduction but in the deeper discussion.*
-
-*TBD: how to autoscale tasks/jobs?*
-
-*Autoscaling of tasks/jobs is outside of Fenzo, so exclude that from here*
+1. by applying Fenzo&#8217;s resource shortfall evaluator to estimate resource needs based on the current task workload
+2. by applying a set of rules, specific to each autoscaling group, that specify the minimum and maximum number of idle hosts to allow and the cooldown period between autoscaling actions in which other such actions are forbidden
 
 For more information, see [[Autoscaling]].
 
