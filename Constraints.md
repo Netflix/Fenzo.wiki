@@ -33,8 +33,6 @@ In many cases, this conversion will merely map a constraint failure to 0.0 and a
 
 *TBD: Why does `BalancedHostAttrConstraint` implement its own `asSoftConstraint()` class method while for other constraints you have to reach outside the class to `AsSoftConstraint.asSoftConstraint()` for this functionality? Why don't all `ConstraintEvaluator`s have overridable `asSoftConstraint` methods built-in?*
 
-*TBD: Add a reference to this section (and a summary) to the "Scheduling Optimization Plugins" page*
-
 # Fenzo&#8217; Built-In Constraint Options
 
 The constraint options that are built-in to Fenzo are the following:
