@@ -6,11 +6,10 @@ Fenzo implements a task scheduler for tasks that run in a cluster. It lets Mesos
 
 You have a variety of options when you first initialize, or *build*, your Fenzo scheduler.
 
-* **Shortfall Evaluation:** The Fenzo scheduler will estimate, based on task assignment failures, by how many hosts your cluster is currently undershooting its needs. This is an expensive calculation, and so you may optionally disable shortfall evaluation if you are using another set of autoscaling criteria. *This looks like it should be part of the next item, inside Autoscaling*
+* **Resource Allocation Limits:** *TBD*
+* **Fitness:** You can tell the Fenzo scheduler how it should evaluate hosts to determine how well suited they are for tasks.
 * **Autoscaling:** You can tell the Fenzo scheduler the circumstances under which it should perform autoscaling and what criteria it should use to make autoscaling decisions.
 * **Lease Expiry:** You can tell the Fenzo scheduler how long to hold on to an unused resource offer before discarding it.
-* **Fitness:** You can tell the Fenzo scheduler how it should evaluate hosts to determine how well suited they are for tasks.
-* **Resource Allocation Limits:** *TBD*
 
 The Fenzo scheduler selects potential hosts to assign tasks to based on whether the hosts have sufficient resources to successfully execute the tasks. Each task has its own resource requirements, each host offer lists its available resources, and Fenzo maintains an accounting for what resources are available and which are already assigned on each host.
 
@@ -53,10 +52,6 @@ The constraint options that are built-in to Fenzo are the following:
 
 You may also implement your own constraints if none of these suit your needs.
 
-*TBD: is stream locality accomplished with one of the above constraints or do you do it in some other way?*
-
-*Stream locality is specific to one project, Mantis. We should not include it in here, it was an example that was forward looking, not implemented yet.*
-
 For more information, see [[Constraints]].
 
 ## Autoscaling
@@ -76,9 +71,7 @@ For more information, see [[Autoscaling]].
 
 ## Troubleshooting
 
-*TBD: e.g. how to get visibility into why tasks aren't getting assigned or how efficiently hosts are being used*
-
-*The scheduling assignments result contains all assignment failures encountered by each task that found no successful allocation. That is available in the result obtained from the main scheduling method scheduleOnce() in TaskScheduler.*
+*TBD: e.g. how to get visibility into why tasks aren't getting assigned or how efficiently hosts are being used*. "The scheduling assignments result contains all assignment failures encountered by each task that found no successful allocation. That is available in the result obtained from the main scheduling method `scheduleOnce()` in `TaskScheduler`."*
 
 For more information on troubleshooting, see [[Insights]].
 
