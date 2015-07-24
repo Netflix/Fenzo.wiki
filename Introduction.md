@@ -1,5 +1,16 @@
 This page introduces the features of Fenzo, which will be discussed in greater detail on other pages.
 
+**Contents:**
+
+1. [Introducing Fenzo](#introducing-fenzo)
+2. [Scheduler Options](#scheduler-options)
+    * [Resource Allocation Limits](#resource-allocation-limits)
+    * [Fitness Evaluation](#fitness-evaluation)
+    * [Autoscaling](#autoscaling)
+3. [Troubleshooting](#troubleshooting)
+
+## Introducing Fenzo
+
 Fenzo implements a task scheduler for tasks that run in a cluster. It lets Mesos handle the networking infrastructure, fault tolerance primitives, and resource isolation for launching these tasks and concentrates on optimizing scheduling. You use Fenzo by incorporating it into the *framework* (or frameworks) that you develop on top of Mesos.
 
 ## Scheduler Options
@@ -7,9 +18,9 @@ Fenzo implements a task scheduler for tasks that run in a cluster. It lets Mesos
 You have a variety of options when you first initialize, or *build*, your Fenzo scheduler.
 
 * **Resource Allocation Limits:** *TBD*
-* **Fitness:** You can tell the Fenzo scheduler how it should evaluate hosts to determine how well suited they are for tasks.
+* **Fitness Evaluation:** You can tell the Fenzo scheduler how it should evaluate hosts to determine how well suited they are for tasks.
 * **Autoscaling:** You can tell the Fenzo scheduler the circumstances under which it should perform autoscaling and what criteria it should use to make autoscaling decisions.
-* **Lease Expiry:** You can tell the Fenzo scheduler how long to hold on to an unused resource offer before discarding it.
+* **Offer Expiry:** You can tell the Fenzo scheduler how long to hold on to an unused resource offer before discarding it.
 
 The Fenzo scheduler selects potential hosts to assign tasks to based on whether the hosts have sufficient resources to successfully execute the tasks. Each task has its own resource requirements, each host offer lists its available resources, and Fenzo maintains an accounting for what resources are available and which are already assigned on each host.
 
@@ -23,7 +34,7 @@ For more information on scheduler options, see [[Building Your Scheduler]].
 
 For more information, see [[Resource Allocation Limits]].
 
-### Scheduling Optimization Plugins
+### Fitness Evaluation
 
 You tell the Fenzo scheduler how best to match hosts to tasks by using scheduling optimization plugins. You can write your own, or use those that are part of Fenzo.
 
@@ -37,11 +48,9 @@ A [&ldquo;bin packing&rdquo;](https://en.wikipedia.org/wiki/Bin_packing_problem)
 
 For more information, see [[Scheduling Optimization Plugins]].
 
-### Constraints
-
 Another way to match hosts to tasks is by means of host constraints. For example, your task may demand that it is the only task to be running on the host, or that it run on a host of a particular type, or that a certain set of tasks each runs in a different zone or on a different host.
 
-You can decide whether to treat any of these constraints as a *hard* constraint (a simple boolean thumbs-up or thumbs-down) or as a *soft* constraint (a more nuanced measure of acceptability).
+You can decide whether to treat any of these constraints as a *hard* constraint (a simple boolean thumbs-up or thumbs-down) or as a *soft* constraint (a more nuanced measure of acceptability that behaves like a scheduling optimization plugin).
 
 The constraint options that are built-in to Fenzo are the following:
 
@@ -54,7 +63,7 @@ You may also implement your own constraints if none of these suit your needs.
 
 For more information, see [[Constraints]].
 
-## Autoscaling
+### Autoscaling
 
 Fenzo regulates autoscaling in two ways:
 
@@ -68,7 +77,5 @@ For more information, see [[Autoscaling]].
 *TBD: e.g. how to get visibility into why tasks aren't getting assigned or how efficiently hosts are being used*. "The scheduling assignments result contains all assignment failures encountered by each task that found no successful allocation. That is available in the result obtained from the main scheduling method `scheduleOnce()` in `TaskScheduler`."*
 
 For more information on troubleshooting, see [[Insights]].
-
-## Long-Running and Short-Running Tasks
 
 *TBD: anything we should add about mixing long-running tasks like services/stream processors and short-running tasks, or distinguishing between them, etc.?*
