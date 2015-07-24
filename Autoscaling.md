@@ -68,18 +68,19 @@ You add this method in the builder chain as follows:
 
     myScheduler = new TaskScheduler.Builder()
                                    .withAutoScaleByAttributeName(someAttributeName)
-                                   .withAutoScaleRule(someRule)
-                                   .withAutoScaleRule(anotherRule)
+                                   .withAutoScaleRule(ruleForAutoscaleGroup1)
+                                   .withAutoScaleRule(ruleForAutoscaleGroup2)
                                    ⋮
                                    .build();
+
 ## Adding or Changing Your Autoscale Rules at Run Time
 
 The following `TaskScheduler` methods allow you to add or change the autoscale rules in force on an already-built task scheduler:
 
 | **method** | **description** |
-| `getAutoScaleRules()` | |
-| `setAutoscalerCallback()` | |
-| `addOrReplaceAutoScaleRule()` | |
-| `removeAutoScaleRule()` | |
+| `getAutoScaleRules()` | This method returns a Collection of all of the `AutoScaleRule` objects that represent the currently-active autoscale rules in Fenzo. |
+| `addOrReplaceAutoScaleRule()` | Add a rule to a particular autoscale group. This method will overwrite any rule that previously applied to that group. |
+| `removeAutoScaleRule()` | Remove the rule that applies to a particular autoscale group. |
+| `setAutoscalerCallback()` | Change the callback routine you established at build time, or add a callback routine if you did not do so at build time. Fenzo calls this routine each time it performs a scale up or scale down action, and indicates to the callback what rule prompted the action. |
 
 *TBD: what happens if an autoscale group does not have any rule that applies to it?*
