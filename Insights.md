@@ -32,25 +32,35 @@ If, on the other hand, the reason the task could not be scheduled is that there 
 
 # How to Learn About Rejected Resource Offers
 
-*TBD: `SchedulingResult.getLeasesAdded()` and `.getLeasesRejected()`; not sure what `.getNumAllocations()` does.*
+When you call your task scheduler&#8217;s `scheduleOnce()` method to schedule a set of tasks, that method returns a `SchedulingResult`. That object includes the method `getLeasesRejected()` which returns a count of all of those resources offers that were rejected during the current scheduling cycle.
 
 # How to Learn About Autoscale Actions
 
-*TBD: methods of `AutoScaleAction` tell you the rule name and whether the action was up or down. A method of its subclass, `ScaleDownAction`, tells you which hosts will be removed. A method of its subclass, `ScaleUpAction`, tells you by how many hosts the group is to scale up.*
+You can establish an autoscale callback function, either when you build your task scheduler or after you have built it (see [[Building Your Task Scheduler]]). Fenzo will pass this callback function an object that implements the `AutoScaleAction` interface whenever it performs an autoscale action. In practice, this will either be a `ScaleDownAction` object or a `ScaleUpAction` object. Your callback can call the object&#8217;s `getType()` method to determine which &mdash; that function returns an `AutoScaleAction.Type` of either `Down` or `Up.`
+
+The `getRuleName()` method of the `AutoScaleAction` interface returns the name of the autoscale rule that prompted the scaling action.
+
+If the action is a `Down` action, you can call its `getHosts()` method to get a Collection of hostnames representing those hosts that are being removed from the cluster during the downscale event.  If the action is an `Up` action, you can call its `getScaleUpCount()` to get a count of how many hosts are being added to the cluster during the upscale event.
 
 # How to Learn Which Autoscale Rules Are in Effect
 
-*TBD: `TaskScheduler.getAutoScaleRules()`*
+To get a list of all of the autoscale rules in effect throughout the system that is being managed by the task scheduler, call the `TaskScheduler.getAutoScaleRules()` method. This method returns a Collection of `AutoScaleRule` objects.
 
-*TBD: You can use `AutoScaleRules.get(autoscaleGroupName)` to get the rule in effect for a particular group*
+You can then call each `AutoScaleRule` object&#8217;s `getRuleName()` method to get the name of the autoscale group to which it applies.
 
 # How to Learn Which Resource Allocation Limitations Are in Effect
 
-*TBD: `TaskScheduler.getResAllocs()`*
+To get a list of all of the resource allocation limits in effect throughout the system that is being managed by the task scheduler, call the `TaskScheduler.getResAllocs()` method. This method returns a Map that maps task group names to `ResAllocs` objects.
 
 # How to Learn When a Task Group Hits its Resource Allocation Limits
 
+*TBD*
+
 # How to Learn Which Task Group Contains a Particular Task
+
+A task is represented by an object that implements the `TaskRequest` interface. That interface contains a `taskGroupName()` method. Call that method and it will return the name of the task group the task belongs in, as a String.
+
+If you do not have the `TaskRequest`-implementing object that corresponds to your task, but you do have a `TaskAssignmentResult` object, you can call its `getRequest()` method to get the associated `TaskRequest` object.  Similarly, if you have a `TaskTracker.ActiveTask` object, you can call its `getTaskRequest()` method to get the associated `TaskRequest` object.
 
 # How to Learn the Total Amount of Resources Currently Available on a Particular Host
 
