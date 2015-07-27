@@ -1,22 +1,22 @@
 This page will introduce the debugging, troubleshooting, and insights facilities available to you in Fenzo.
 
+*TBD: add cross-references, links to javadocs*
+
 # How to Learn Which Tasks Are Assigned to Which Hosts
 
-*TBD: `TaskTrackerState.getAllCurrentlyAssignedTasks()` and `.getAllRunningTasks()` give you maps of task IDs to `TaskTracker.ActiveTask` objects*
+There are a number of approaches you can use to determine which tasks are running on which hosts, and which tasks are not yet running but have been assigned to hosts:
 
-*TBD: `SchedulingResult.getResultMap()` shows you what happened during the latest scheduling round.*
-
-*TBD: `VirtualMachineCurrentState.getRunningTasks()` shows you which tasks are running on a particular host in the form of `TaskRequest`; `.getTasksCurrentlyAssigned()` gets those assigned but not yet running in the form of `TaskAssignmentResult`.*
-
-*TBD: `VMAssignmentResult.getHostname()`, `getLeasesUsed()`, `getTasksAssigned()*
+1. When you call `TaskScheduler.scheduleOnce()` to schedule a set of tasks, that method returns a `SchedulingResult`. That object includes the method `getResultMap()` which returns a map of host names to `VMAssignmentResult` objects. Those objects in turn have the `getLeasesUsed()` and `getTasksAssigned()` methods, which return information about the resource offers that participated in the assignments and which tasks were assigned on those hosts, in the form of `VirtualMachineLease` objects and `TaskAssignmentResult` objects respectively. This approach will give you insight into which tasks have been *assigned* to which hosts in the current scheduling round (but not about which tasks are already running on those hosts).
+2. You can call your task scheduler&#8217;s `getVmCurrentStates()` method to get a list of `VirtualMachineCurrentState` objects, one for each host that is known to the task scheduler. Each of these objects has a `getTasksCurrentlyAssigned()` method that returns a `TaskAssignmentResult` object representing each task that has been assigned to that host but is not yet running on it; each of these objects also has a `getRunningTasks()` method that returns a `TaskRequest` object representing each task that is already running on the host.
+3. When Fenzo calls a fitness calculator&#8217;s `calculateFitness()` method, it passes in a `TaskTrackerState` object. This object includes two methods: `getAllCurrentlyAssignedTasks()` and `getAllRunningTasks()`, which give you maps of task IDs to `TaskTracker.ActiveTask` objects, which represent tasks which have been assigned but are not yet running, and tasks which are already running, respectively.
 
 # How to Learn How Long the Scheduling Process Is Taking
 
-*TBD: `SchedulingResult.getRuntime()`*
+When you call your task scheduler&#8217;s `scheduleOnce()` method to schedule a set of tasks, that method returns a `SchedulingResult`. That object includes the method `getRuntime()` which returns the number of milliseconds that elapsed during the `scheduleOnce()` call.
 
 # How to Learn Which Hosts Remain Idle
 
-*TBD: `SchedulingResult.getIdleVMsCount()` gets the number of idle hosts after a scheduling round. `.getTotalVMsCount()` gets a count of all of the hosts, idle and not.*
+When you call your task scheduler&#8217;s `scheduleOnce()` method to schedule a set of tasks, that method returns a `SchedulingResult`. That object includes the method `getIdleVMsCount()` which returns the number of hosts that will remain idle after the just-scheduled tasks are started. The `getTotalVMsCount()` gets a count of all of the hosts, idle and not, so you can also determine what percentage of hosts remain idle.
 
 # How to Learn About Scheduling Failures and Their Causes
 
@@ -60,4 +60,4 @@ This page will introduce the debugging, troubleshooting, and insights facilities
 
 # How to Learn Which Resources Are Assigned to a Task
 
-*TBD: `TaskTracker.ActiveTask.getTaskRequest()` gets you the original task request object with its resource requests; `.getTotalLease()` gets you the virtual machine lease object that describes the resources assigned to it.`; you get a `TaskTracker.ActiveTask` object from methods of `TaskTrackerState`*
+*TBD: `TaskTracker.ActiveTask.getTaskRequest()` gets you the original task request object with its resource requests; `.getTotalLease()` gets you the virtual machine lease object that describes the resources assigned to it.; you get a `TaskTracker.ActiveTask` object from methods of `TaskTrackerState`*
