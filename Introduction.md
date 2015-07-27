@@ -17,7 +17,7 @@ Fenzo implements a task scheduler for tasks that run in a cluster. It lets Mesos
 
 You have a variety of options when you first initialize, or *build*, your Fenzo scheduler.
 
-* **Resource Allocation Limits:** *TBD*
+* **Resource Allocation Limits:** You can limit the amount of a variety of system resources that will be available to the tasks in specified task groups.
 * **Fitness Evaluation:** You can tell the Fenzo scheduler how it should evaluate hosts to determine how well suited they are for tasks.
 * **Autoscaling:** You can tell the Fenzo scheduler the circumstances under which it should perform autoscaling and what criteria it should use to make autoscaling decisions.
 * **Offer Expiry:** You can tell the Fenzo scheduler how long to hold on to an unused resource offer before discarding it.
@@ -30,7 +30,7 @@ For more information on scheduler options, see [[Building Your Scheduler]].
 
 ### Resource Allocation Limits
 
-*TBD*
+You can restrict the amount of resources (CPU cores, disk space, memory, and bandwidth) available to a group of tasks, such that a new task in that group will not be assigned even to an available and fit host if that task would cause the group of tasks to exceed those resource limits.
 
 For more information, see [[Resource Allocation Limits]].
 
