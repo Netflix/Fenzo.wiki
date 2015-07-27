@@ -62,13 +62,47 @@ A task is represented by an object that implements the `TaskRequest` interface. 
 
 If you do not have the `TaskRequest`-implementing object that corresponds to your task, but you do have a `TaskAssignmentResult` object, you can call its `getRequest()` method to get the associated `TaskRequest` object.  Similarly, if you have a `TaskTracker.ActiveTask` object, you can call its `getTaskRequest()` method to get the associated `TaskRequest` object.
 
-# How to Learn the Total Amount of Resources Currently Available on a Particular Host
+# How to Learn the Amount of Resources Currently Available on Particular Hosts
 
-*TBD: `VirtualMachineCurrentState.getCurrAvailableResources()` gets you a `VirtualMachineLease` object; you can use that object to get all sorts of info about the resource offer; you can get a list of these objects for all hosts with `TaskScheduler().getVmCurrentStates()`*
+The `VirtualMachineLease` interface has several methods you can use to learn about the resources available on a particular host:
+
+| **method** | **description** |
+|------------|-----------------|
+| `cpuCores()` | Get the number of cores (CPUs) available to be assigned on this host. |
+| `diskMB()`   | Get the amount of disk space, in megabytes, available to be assigned on this host. |
+| `hostname()` | Get the name of this host. |
+| `memoryMB()` | Get the amount of memory, in megabytes, available to be assigned on this host. |
+| `networkMbps()` | Get the amount of network bandwidth, in megabits per second, available to be assigned on this host. |
+| `portRanges()`  | Get the list of port ranges that are available for assigning on this host. |
+
+You can call your task scheduler&#8217;s `getVmCurrentStates()` method to get a list of `VirtualMachineCurrentState` objects, one for each host that is known to the task scheduler. Each of these objects has a `getCurrAvailableResources()` method that returns an object that implements the `VirtualMachineLease` interface, including the methods in the table above.
+
+Also, when you call `TaskScheduler.scheduleOnce()` to schedule a set of tasks, that method returns a `SchedulingResult` object. That object includes the method `getResultMap()` which returns a map of host names to `VMAssignmentResult` objects. Those objects in turn have the `getLeasesUsed()` method, which return information about the resource offers that participated in the assignments, in the form of objects that implement that `VirtualMachineLease` interface. This approach, however, will only return information about hosts that have participated in the recent scheduling round.
 
 # How to Learn Which Resources Are Available on Which Hosts
 
-*TBD: `TaskScheduler().getResourceStatus()`*
+If you call your task scheduler&#8217;s `getResourceStatus()` method, it will return a Map that maps the name of every host it knows about to another Map that maps resource types to an indication of the amount of that resource that is used and that is available, in the form of an array (`[usedAmount,unusedAmount]`).
+
+This map takes a form like this:
+
+    { 'host one' : {
+        VMResource.CPU : [3,1],
+        VMResource.Disk : [40000,40000],
+        VMResource.Fitness : [,],             // TBD ???
+        VMResource.Memory : [10006,6100],
+        VMResource.Network : [1500,500],
+        VMResource.Ports : [2000,63535],
+        VMResource.ResAllocs : [,],           // TBD ???
+        VMResource.VirtualMachine : [,]       // TBD ???
+      },
+      'host two' : {
+        ⋮
+      },
+      ⋮
+      'host n' : {
+        ⋮
+      }
+    }
 
 # How to Learn Which Resources Are Assigned to a Task
 
