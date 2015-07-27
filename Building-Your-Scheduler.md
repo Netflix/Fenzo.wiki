@@ -44,15 +44,15 @@ There are many options available to you when you customize your `TaskScheduler` 
 | **customization method** | **description** |
 |------------|-----------------|
 | `.disableShortfallEvaluation()` | By default, Fenzo evaluates task assignment failures and assesses pending tasks to make an estimate of whether, and which, additional resources will be needed. This is useful for determining how to scale up resources. But this is an expensive calculation and you can disable it if you do not need it. See: [[Autoscaling]]. |
-| `.withAutoScaleByAttributeName()` | Use this method to indicate which host attribute you want your task scheduler to use in order to distinguish which hosts are in which autoscaling groups. You must call this method before you call `.withAutoScaleRule()`. See: [[Autoscaling]]. |
-| `.withAutoScaleDownBalancedByAttributeName()` | *TBD* See: [[Autoscaling]]. |
+| `.withAutoScaleByAttributeName()` | Call this method to indicate which host attribute you want your task scheduler to use in order to distinguish which hosts are in which autoscaling groups. You must call this method before you call `.withAutoScaleRule()`. See: [[Autoscaling]]. |
+| `.withAutoScaleDownBalancedByAttributeName()` | Call this method to tell the autoscaler to try to maintain a balance of host varieties when it scales down a cluster. Pass the method a host attribute, and the autoscaler will attempt to scale down in such a way as to maintain a similar number of hosts with each value for that attribute. See: [[Autoscaling]]. |
 | `.withAutoScalerMapHostnameAttributeName()` | *TBD* See: [[Autoscaling]]. |
-| `.withAutoScaleRule()` | Use this method to add an autoscaling rule that governs how your scheduler will autoscale hosts of a certain type. You must call `withAutoScaleByAttributeName()` before you call this method. See: [[Autoscaling]]. |
-| `.withFitnessCalculator()` | Use this method to add a fitness calculator that your scheduler will use to compute the suitability of a particular host for a particular task. See: [[Scheduling Optimization Plugins]] |
-| `.withFitnessGoodEnoughFunction()` | Use this method to add a thumbs-up/thumbs-down constraint that your scheduler will use to evaluate the suitability of a particular host for a particular task. See: [[Constraints]] |
+| `.withAutoScaleRule()` | Call this method to add an autoscaling rule that governs how your scheduler will autoscale hosts of a certain type. You must call `withAutoScaleByAttributeName()` before you call this method. See: [[Autoscaling]]. |
+| `.withFitnessCalculator()` | Call this method to add a fitness calculator that your scheduler will use to compute the suitability of a particular host for a particular task. See: [[Scheduling Optimization Plugins]] |
+| `.withFitnessGoodEnoughFunction()` | Call this method to add a thumbs-up/thumbs-down constraint that your scheduler will use to evaluate the suitability of a particular host for a particular task. See: [[Constraints]] |
 | `.withInitialResAllocs()` | *TBD* See: [[Resource Allocation Limits]] |
-| `.withLeaseOfferExpirySecs()` | Use this method to set the expiration time for resource offers. Your task scheduler will reject any offers that remain unused if this expiration period from the time of the offer expires. This ensures your scheduler will not hoard unuseful offers. The default is 120 seconds. |
-| `.withLeaseRejectAction()` | **Required.** Use this method to establish a method that your task scheduler will call to notify you that it has rejected a resource offer so that you can, in turn, tell Mesos that you are declining the offer. |
+| `.withLeaseOfferExpirySecs()` | Call this method to set the expiration time for resource offers. Your task scheduler will reject any offers that remain unused if this expiration period from the time of the offer expires. This ensures your scheduler will not hoard unuseful offers. The default is 120 seconds. |
+| `.withLeaseRejectAction()` | **Required.** Call this method to establish a method that your task scheduler will call to notify you that it has rejected a resource offer so that you can, in turn, tell Mesos that you are declining the offer. |
 
 ### An Example from the Sample Framework
 
