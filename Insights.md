@@ -20,13 +20,15 @@ When you call your task scheduler&#8217;s `scheduleOnce()` method to schedule a 
 
 # How to Learn About Scheduling Failures and Their Causes
 
-*TBD: `SchedulingResult.getFailures()` gets you a map of `TaskRequest`=>`List<TaskAssignmentResult>`.*
+When you call your task scheduler&#8217;s `scheduleOnce()` method to schedule a set of tasks, that method returns a `SchedulingResult`. That object includes the method `getFailures()` which returns a Map that maps `TaskRequest` objects (representing tasks) to Lists of `TaskAssignmentResult` objects (which represent the reasons why the tasks could not be scheduled).
 
-*TBD: methods of `AssignmentFailure` can be used if the cause of failure was a lack of necessary resources; these methods say which resource caused the failure, how much was requested, how much was available, &c.*
+If the reason the task could not be scheduled is that a Constraint was not satisfied (see [[Constraints]]), you can learn more about the reason for this failure by calling `TaskAssignmentResult.getConstraintFailure()` which returns a `ConstraintFailure` object. That object has `getName()`, `getReason()`, and `toString()` methods that you can use to get further insight into which constraint failed and why.
+
+If, on the other hand, the reason the task could not be scheduled is that there were insufficient resources on the host, you can learn more about the reasons for this failure by calling `TaskAssignmentResult.getFailures()` which returns a List of `AssignmentFailure` objects, one for each resource that was insufficient. You can query these objects to determine which resource it concerns, how much the task requested, how much the host has available, and how much was already in use on the host (the `toString()` method is an easy way to get a quick overview of this information).
 
 *TBD: methods of `ConstraintEvaluator.result` can be used to determine if a constraint failed and if so why. `ConstraintEvaluator.evaluate()` returns this, but I'm not sure how available that method is to people as a debugging tool...*
 
-*TBD: there's also the `ConstraintFailure` class, with it's `getName()`, `getReason()`, and `toString()` methods.*
+*TBD: what if a task couldn't be assigned because of resource allocation limitations?*
 
 # How to Learn About Rejected Resource Offers
 
