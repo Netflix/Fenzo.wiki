@@ -1,7 +1,5 @@
 This page will introduce the debugging, troubleshooting, and insights facilities available to you in Fenzo.
 
-*TBD: add cross-references, links to javadocs*
-
 # How to Learn Which Tasks Are Assigned to Which Hosts
 
 There are a number of approaches you can use to determine which tasks are running on which hosts, and which tasks are not yet running but have been assigned to hosts:
@@ -44,13 +42,13 @@ If the action is a `Down` action, you can call its <code>[getHosts()](http://net
 
 # How to Learn Which Autoscale Rules Are in Effect
 
-To get a list of all of the autoscale rules in effect throughout the system that is being managed by the task scheduler, call the `TaskScheduler.getAutoScaleRules()` method. This method returns a Collection of `AutoScaleRule` objects.
+To get a list of all of the autoscale rules in effect throughout the system that is being managed by the task scheduler, call its <code>[getAutoScaleRules()](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/TaskScheduler.html#getAutoScaleRules--)</code> method. This method returns a Collection of <code>[AutoScaleRule](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/AutoScaleRule.html)</code> objects.
 
-You can then call each `AutoScaleRule` object&#8217;s `getRuleName()` method to get the name of the autoscale group to which it applies.
+You can then call each `AutoScaleRule` object&#8217;s <code>[getRuleName()](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/AutoScaleRule.html#getRuleName--)</code> method to get the name of the autoscale group to which it applies.
 
 # How to Learn Which Resource Allocation Limitations Are in Effect
 
-To get a list of all of the resource allocation limits in effect throughout the system that is being managed by the task scheduler, call the `TaskScheduler.getResAllocs()` method. This method returns a Map that maps task group names to `ResAllocs` objects.
+To get a list of all of the resource allocation limits in effect throughout the system that is being managed by the task scheduler, call its <code>[getResAllocs()](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/TaskScheduler.html#getResAllocs--)</code> method. This method returns a Map that maps task group names to <code>[ResAllocs](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/sla/ResAllocs.html)</code> objects that represent the resource allocation limits.
 
 # How to Learn When a Task Group Hits its Resource Allocation Limits
 
@@ -58,9 +56,9 @@ To get a list of all of the resource allocation limits in effect throughout the 
 
 # How to Learn Which Task Group Contains a Particular Task
 
-A task is represented by an object that implements the <code>[TaskRequest](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/TaskRequest.html)</code> interface. That interface contains a `taskGroupName()` method. Call that method and it will return the name of the task group the task belongs in, as a String.
+A task is represented by an object that implements the <code>[TaskRequest](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/TaskRequest.html)</code> interface. That interface contains a <code>[taskGroupName()](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/TaskRequest.html#taskGroupName--)</code> method. Call that method and it will return the name of the task group the task belongs in, as a String.
 
-If you do not have the `TaskRequest`-implementing object that corresponds to your task, but you do have a <code>[TaskAssignmentResult](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/TaskAssignmentResult.html)</code> object, you can call its `getRequest()` method to get the associated `TaskRequest` object.  Similarly, if you have a <code>[TaskTracker.ActiveTask](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/TaskTracker.ActiveTask.html)</code> object, you can call its `getTaskRequest()` method to get the associated `TaskRequest` object.
+If you do not have the `TaskRequest`-implementing object that corresponds to your task, but you do have a <code>[TaskAssignmentResult](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/TaskAssignmentResult.html)</code> object, you can call its <code>[getRequest()](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/TaskAssignmentResult.html#getRequest--)</code> method to get the associated `TaskRequest` object.  Similarly, if you have a <code>[TaskTracker.ActiveTask](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/TaskTracker.ActiveTask.html)</code> object, you can call its <code>[getTaskRequest()](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/TaskTracker.ActiveTask.html#getTaskRequest--)</code> method to get the associated `TaskRequest` object.
 
 # How to Learn the Amount of Resources Currently Available on Particular Hosts
 
@@ -68,22 +66,22 @@ The <code>[VirtualMachineLease](http://netflix.github.io/Fenzo/fenzo-core/com/ne
 
 | **method** | **description** |
 |------------|-----------------|
-| `cpuCores()` | Get the number of cores (CPUs) available to be assigned on this host. |
-| `diskMB()`   | Get the amount of disk space, in megabytes, available to be assigned on this host. |
-| `hostname()` | Get the name of this host. |
-| `memoryMB()` | Get the amount of memory, in megabytes, available to be assigned on this host. |
-| `networkMbps()` | Get the amount of network bandwidth, in megabits per second, available to be assigned on this host. |
-| `portRanges()`  | Get the list of port ranges that are available for assigning on this host. |
+| <code>[cpuCores()](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/VirtualMachineLease.html#cpuCores--)</code> | Get the number of cores (CPUs) available to be assigned on this host. |
+| <code>[diskMB()](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/VirtualMachineLease.html#diskMB--)</code>   | Get the amount of disk space, in megabytes, available to be assigned on this host. |
+| <code>[hostname()](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/VirtualMachineLease.html#hostname--)</code> | Get the name of this host. |
+| <code>[memoryMB()](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/VirtualMachineLease.html#memoryMB--)</code> | Get the amount of memory, in megabytes, available to be assigned on this host. |
+| <code>[networkMbps()](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/VirtualMachineLease.html#networkMbps--)</code> | Get the amount of network bandwidth, in megabits per second, available to be assigned on this host. |
+| <code>[portRanges()](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/VirtualMachineLease.html#portRanges--)</code>  | Get the list of port ranges that are available for assigning on this host. |
 
-You can call your task scheduler&#8217;s <code>[getVmCurrentStates()](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/TaskScheduler.html#getVmCurrentStates--)</code> method to get a list of <code>[VirtualMachineCurrentState](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/VirtualMachineCurrentState.html)</code> objects, one for each host that is known to the task scheduler. Each of these objects has a `getCurrAvailableResources()` method that returns an object that implements the `VirtualMachineLease` interface, including the methods in the table above.
+You can call your task scheduler&#8217;s <code>[getVmCurrentStates()](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/TaskScheduler.html#getVmCurrentStates--)</code> method to get a list of <code>[VirtualMachineCurrentState](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/VirtualMachineCurrentState.html)</code> objects, one for each host that is known to the task scheduler. Each of these objects has a <code>[getCurrAvailableResources()](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/VirtualMachineCurrentState.html#getCurrAvailableResources--)</code> method that returns an object that implements the `VirtualMachineLease` interface, including the methods in the table above.
 
 Also, when you call your scheduler&#8217;s <code>[scheduleOnce()](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/TaskScheduler.html#scheduleOnce-java.util.List-java.util.List-)</code> to schedule a set of tasks, that method returns a <code>[SchedulingResult](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/SchedulingResult.html)</code> object. That object includes the method <code>[getResultMap()](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/SchedulingResult.html#getResultMap--)</code> which returns a map of host names to <code>[VMAssignmentResult](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/VMAssignmentResult.html)</code> objects. Those objects in turn have the <code>[getLeasesUsed()](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/VMAssignmentResult.html#getLeasesUsed--)</code> method, which return information about the resource offers that participated in the assignments, in the form of objects that implement that `VirtualMachineLease` interface. This approach, however, will only return information about hosts that have participated in the recent scheduling round.
 
 # How to Learn Which Resources Are Available on Which Hosts
 
-If you call your task scheduler&#8217;s `getResourceStatus()` method, it will return a Map that maps the name of every host it knows about to another Map that maps resource types to an indication of the amount of that resource that is used and that is available, in the form of an array (`[usedAmount,unusedAmount]`).
+If you call your task scheduler&#8217;s `getResourceStatus()` method, it will return a Map that maps the name of every host it knows about to another Map that maps resource types to an indication of the amount of that resource that is used and that is available, in the form of an array (<code>[<i>usedAmount</i>,<i>unusedAmount</i>]</code>).
 
-This map takes a form like this:
+This map takes a form something like this:
 
     { 'host one' : {
         VMResource.CPU : [3,1],
