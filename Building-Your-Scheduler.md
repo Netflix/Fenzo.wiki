@@ -70,7 +70,7 @@ The sample Fenzo-aware Mesos framework implemented as the <code>[com.netflix.fen
 
 *TBD: Is Fenzo going to be available on Java8, and if so can we make these code examples simpler?*
 
-*I will check with the two projects using Fenzo and get back.*
+*We want to keep Fenzo at Java 7 compatibility.*
 
 ## How to Modify Your Task Scheduler After Building It
 
@@ -88,11 +88,11 @@ In addition to those customizations you can make to your task scheduler as you b
 
 *TBD: why is something like setAutoscalerCallback() a method of TaskScheduler, while something like withLeaseRejectAction() is part of the Builder?*
 
-*An oversight, setAutoscalerCallback() should've been in the builder as well. I will add it soon.*
+*It is now consistent with the rest: withAutoScalerCallback() is now available in the builder.*
 
 *TBD: Do you have to call enableVM explicitly for every VM that comes up, or does Fenzo become aware of them through the offer list?*
 
-*All VMs are enabled as they are identified through the offer list. They need to be enabled only if they were disabled before.*
+*All VMs are created enabled as they are identified through the offer list. They need to be enabled only if they were disabled before.*
 
 # Scheduling Tasks
 
@@ -110,11 +110,15 @@ You describe your task&#8217;s needs by means of an object that implements the <
 
 *TBD: do you have to build this object from scratch and implement the methods of this interface for each variety of task, or is this created in some other way*
 
+*User code typically already has task objects. We expect them to implement this TaskRequest interface.*
+
 ### The VirtualMachineLease Object
 
 You describe each resource offer by means of an object that implements the <code>[VirtualMachineLease](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/VirtualMachineLease.html)</code> interface.
 
 *TBD: again, where does this object come from? does Mesos provide it? do you implement it yourself?*
+
+*Will add a helper utility/adapter from Mesos offer to this lease object.*
 
 ## Simple Mode: scheduleOnce()
 
@@ -147,11 +151,15 @@ The Fenzo scheduler keeps track of all of the resource offers it has been made a
 
 *TBD: why do you have to do this? why doesn't scheduleOnce() return values that you can pass into launchTasks() immediately without having to go through all of the above stuff? In other words, why isn't there something like `mesosSchedulerDriver.launchTasks(schedulingResult.getOfferIDs(), schedulingResult.getTaskInfos())` or `schedulingResult.launchTasks(mesosSchedulerDriver)` that takes care of all of the above stuff for you?*
 
+*Creating the TaskInfo object requires application/framework knowledge that is outside of Fenzo. For example, certain environment variables, the executor to use, command line details, etc. Fenzo only deals with scheduling related parameters of the task, not execution details.*
+
 You can also use the list of task assignment failures that is available through the `SchedulingResult` object to make an additional attempt to launch those tasks on your next scheduling loop. *TBD: add more typical uses*
 
 ## Optimization Mode: getTaskAssigner() and getTaskUnassigner()
 
 *TBD: I don't understand what this is all about, what it gains you, what features require it, etc.*
+
+*See the note above where I suggested that we drop the "two" modes. There is only one mode, previously referred to as the optimizing mode. The getTaskAssigner() and getTaskUnassigner() must be called for each task being launched and that has terminated.*
 
 # Managing Resource Offers
 
@@ -175,5 +183,7 @@ Other `TaskScheduler` methods enable you to get insights into the current state 
 | `getVmCurrentStates()` | Call this to get the status of all known hosts, such as which tasks are running on them, which new tasks are assigned to them, and what resources are available on them. |
 
 *TBD: does getResAllocs() return data about currently-running tasks, currently-running + newly-scheduled tasks, or just newly-scheduled tasks? (Or am I misunderstanding it entirely?)*
+
+*getResAllocs() returns the currently set resource allocation limits. These were set via Builder.withInitialResAllocs() and/or added individually via addOrReplaceResAllocs() or removeResAllocs()*
 
 Another `TaskScheduler` method allows you to set a callback that the task scheduler will call whenever it performs an autoscale action: <code>[setAutoscalerCallback()](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/TaskScheduler.html#setAutoscalerCallback-com.netflix.fenzo.functions.Action1-)</code>. The callback you pass to this method receives an indication of what autoscale rule prompted the action and whether the action was to scale up or scale down the autoscale group. See also: [[Autoscaling]].
