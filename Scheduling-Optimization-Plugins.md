@@ -2,7 +2,7 @@ You tell the Fenzo scheduler how best to match hosts to tasks by using schedulin
 
 You incorporate a scheduling optimizer when you build your task scheduler by calling its builder&#8217;s <code>[.withFitnessCalculator()](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/TaskScheduler.Builder.html#withFitnessCalculator-com.netflix.fenzo.VMTaskFitnessCalculator-)</code> method. That method takes a scheduling optimization plugin object, that is, one that implements the <code>[VMTaskFitnessCalculator](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/VMTaskFitnessCalculator.html)</code> interface.
 
-*TBD: are "scheduling optimization plugin" and "fitness calculator" interchangeable terms? should I be using one or the other consistently?*
+*TBD: are "scheduling optimization plugin" and "fitness calculator" and "soft constraint" interchangeable terms? should I be using one or the other consistently?*
 
 # The Built-In Bin Packing Scheduling Optimizers
 
