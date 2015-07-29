@@ -48,7 +48,7 @@ You can modify Fenzo&#8217;s autoscaling process with some additional build-time
                                    .withAutoScaleByAttributeName(someAttributeName)
                                    .withAutoScaleDownBalancedByAttributeName(someAttributeName) // optional
                                    .withAutoScalerMapHostnameAttributeName(TBD)                 // optional
-                                   .setAutoscalerCallback(TBD)                                  // optional ?TBD
+                                   .withAutoscalerCallback(TBD)                                 // optional ?TBD
                                    ⋮
                                    .build();
 
@@ -58,7 +58,7 @@ The following table explains these methods:
 |------------|-----------------|
 | `.withAutoScaleDownBalancedByAttributeName()` | Call this method to tell the autoscaler to try to maintain a balance of host varieties when it scales down a cluster. Pass the method a host attribute, and the autoscaler will attempt to scale down in such a way as to maintain a similar number of hosts with each value for that attribute. |
 | `.withAutoScalerMapHostnameAttributeName()` | *TBD: I can't make heads or tales of this one* |
-| `.setAutoscalerCallback()` | *TBD: is this responsible for doing the autoscaling, or is it just a notification sort of thing* |
+| `.withAutoScalerCallback()` | *TBD: is this responsible for doing the autoscaling, or is it just a notification sort of thing* |
 
 ## Adding Rules to Your Task Scheduler at Build Time
 
