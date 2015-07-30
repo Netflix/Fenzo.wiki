@@ -1,6 +1,24 @@
 *TBD: it would be best not to use "target" and "host" and "VM"/"virtual machine" interchangeably if they mean the same thing; choose one term and use it consistently, or use distinct terms only when you mean to refer to distinct things. The API uses all three terms, and it's hard for me to distinguish whether or not they really refer to three different things or to different names for the same thing. The Mesos docs seem to prefer terms like "slave" and "node".*
 
-One way to match hosts to tasks is by means of host constraints. For example, your task may demand that it is the only task to be running on the host, or that it run on a host of a particular type, or that a certain set of tasks each runs in a different zone or on a different host.
+One way to match hosts to tasks is by means of host constraints. For example, your task may demand that it is the only task to be running on the host, or that it run on a host of a particular type, or that a certain set of tasks each runs in a different zone or on a different host. This page explains how to use host constraints.
+
+*Contents:*
+
+1. [Introduction](#introduction)
+2. [Evaluating a Constraint](#evaluating-a-constraint)
+    1. [Making a Constraint Soft](#making-a-constraint-soft)
+3. [Fenzo’s Built-In Constraint Options](#fenzos-built-in-constraint-options)
+    1. [Constraints that Operate on Single Tasks](#constraints-that-operate-on-single-tasks)
+        * [Exclusive Host Constraint](#exclusive-host-constraint)
+        * [Host Attribute Value Constraint](#host-attribute-value-constraint)
+    2. [Constraints that Operate on Groups of Tasks](#constraints-that-operate-on-groups-of-tasks)
+        * [Unique Host Attribute Constraint](#unique-host-attribute-constraint)
+        * [Balanced Host Attribute Constraint](#balanced-host-attribute-constraint)
+4. [Creating Your Own Constraint Variety](#creating-your-own-contraint-variety)
+5. [Making the Task Scheduler Aware of Your Constraints](#making-the-task-scheduler-aware-of-your-constraints)
+
+
+# Introduction
 
 You can decide whether to treat any of these constraints as a *hard* constraint (a simple boolean thumbs-up or thumbs-down) or as a *soft* constraint (a more nuanced measure of acceptability).
 
@@ -10,7 +28,7 @@ You can use any of a set of constraints that are built-in to Fenzo, and you may 
 
 *TBD: is this something the reader will ever do, or is evaluation always done internally by the scheduler?*
 
-To evaluate whether a task is appropriate to be assigned to a host, according to the criteria of a particular constraint evaluator, call that evaluator&#8217;s <code>[evaluate()](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/ConstraintEvaluator.html#evaluate-com.netflix.fenzo.TaskRequest-com.netflix.fenzo.VirtualMachineCurrentState-com.netflix.fenzo.TaskTrackerState-)</code> function. You pass that function three parameters:
+To evaluate whether a task is appropriate to be assigned to a host, according to the criteria of a particular constraint evaluator, call that evaluator’s <code>[evaluate()](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/ConstraintEvaluator.html#evaluate-com.netflix.fenzo.TaskRequest-com.netflix.fenzo.VirtualMachineCurrentState-com.netflix.fenzo.TaskTrackerState-)</code> function. You pass that function three parameters:
 
 | **parameter**      | **description** |
 |--------------------|-----------------|
@@ -33,7 +51,7 @@ In many cases, this conversion will merely map a constraint failure to 0.0 and a
 
 *TBD: Why does `BalancedHostAttrConstraint` implement its own `asSoftConstraint()` class method while for other constraints you have to reach outside the class to `AsSoftConstraint.asSoftConstraint()` for this functionality? Why don't all `ConstraintEvaluator`s have overridable `asSoftConstraint` methods built-in?*
 
-# Fenzo&#8217; Built-In Constraint Options
+# Fenzo’s Built-In Constraint Options
 
 The constraint options that are built-in to Fenzo are the following:
 
@@ -75,14 +93,14 @@ To construct these constraints, you must pass the constructor a function that, w
 ### Unique Host Attribute Constraint
 This constraint schedules a set of tasks so that each task ends up on a host that has a different value for some host attribute that you specify (if you do not specify a host attribute, this constraint uses the host name as the host attribute).
 
-When this constraint evaluates a host to see if it is appropriate for a task, it checks to see whether any of the task&#8217;s co-tasks have already been assigned to a host with the same value for the specified host attribute. If so (or if the host does not have such an attribute), the constraint fails; if not, it succeeds.
+When this constraint evaluates a host to see if it is appropriate for a task, it checks to see whether any of the task’s co-tasks have already been assigned to a host with the same value for the specified host attribute. If so (or if the host does not have such an attribute), the constraint fails; if not, it succeeds.
 
 You could use this constraint, for example, to assign each task in a group of co-tasks to a different zone. You
 would do this by choosing the `ZoneAttribute` as your specified host attribute when you instantiate this constraint. Note that if there are fewer zones than there are tasks you want to assign, this constraint will eventually evaluate a task as being unsuitable for *every* host and so that task will not be assigned at all.
 
 If that behavior is undesirable, you probably want a Balanced Host Attribute Constraint instead.
 
-### Balanced Host Attribute Constraint:
+### Balanced Host Attribute Constraint
 This constraint schedules a set of tasks so that they are distributed evenly among types of hosts, where the type is determined by the value of a particular host attribute.
 
 You decide which host attribute Fenzo will use to categorize hosts into groups when you construct the constraint.
