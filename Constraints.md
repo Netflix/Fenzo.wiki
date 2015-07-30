@@ -2,7 +2,7 @@
 
 One way to match hosts to tasks is by means of host constraints. For example, your task may demand that it is the only task to be running on the host, or that it run on a host of a particular type, or that a certain set of tasks each runs in a different zone or on a different host. This page explains how to use host constraints.
 
-*Contents:*
+**Contents:**
 
 1. [Introduction](#introduction)
 2. [Evaluating a Constraint](#evaluating-a-constraint)
