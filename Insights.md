@@ -1,5 +1,21 @@
 This page will introduce the debugging, troubleshooting, and insights facilities available to you in Fenzo.
 
+**Contents:**
+
+1. [How to Learn Which Tasks Are Assigned to Which Hosts](#how-to-learn-which-tasks-are-assigned-to-which-hosts)
+2. [How to Learn How Long the Scheduling Process Is Taking](#how-to-learn-how-long-the-scheduling-process-is-taking)
+3. [How to Learn Which Hosts Remain Idle](#how-to-learn-which-hosts-remain-idle)
+4. [How to Learn About Scheduling Failures and Their Causes](#how-to-learn-about-scheduling-failures-and-their-causes)
+5. [How to Learn About Rejected Resource Offers](#how-to-learn-about-rejected-resource-offers)
+6. [How to Learn About Autoscale Actions](#how-to-learn-about-autoscale-actions)
+7. [How to Learn Which Autoscale Rules Are in Effect](#how-to-learn-which-autoscale-rules-are-in-effect)
+8. [How to Learn Which Resource Allocation Limitations Are in Effect](#how-to-learn-which-resource-allocation-limitations-are-in-effect)
+9. [How to Learn When a Task Group Hits its Resource Allocation Limits](#how-to-learn-when-a-task-grou-hits-its-resource-allocation-limits)
+10. [How to Learn Which Task Group Contains a Particular Task](#how-to-learn-which-task-group-contains-a-particular-task)
+11. [How to Learn Which Resources Are Assigned to a Task](#how-to-learn-which-resources-are-assigned-to-a-task)
+12. [How to Learn the Amount of Resources Currently Available on Particular Hosts](#how-to-learn-the-amount-of-resources-currently-available-on-particular-hosts)
+13. [How to Learn Which Resources Are Available on Which Hosts](#how-to-learn-which-resources-are-available-on-which-hosts)
+
 # How to Learn Which Tasks Are Assigned to Which Hosts
 
 There are a number of approaches you can use to determine which tasks are running on which hosts, and which tasks are not yet running but have been assigned to hosts:
