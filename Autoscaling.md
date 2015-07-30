@@ -1,3 +1,18 @@
+You can tell Fenzo how, and under what conditions, it should scale the number of available hosts up or down. This page explains these autoscaling options.
+
+**Contents:**
+
+1. [Introduction](#introduction)
+2. [Shortfall Evaluation](#shortfall-evaluation)
+3. [Custom Autoscale Rules](#custom-autoscale-rules)
+    1. [Creating an Autoscale Rule](#creating-an-autoscale-rule)
+    2. [Defining Your Autoscale Groups](#defining-your-autoscale-groups)
+    3. [Adding Rules to Your Task Scheduler at Build Time](#adding-rules-to-your-task-scheduler-at-build-time)
+    4. [Adding or Changing Your Autoscale Rules at Run Time](#adding-or-changing-your-autoscale-rules-at-run-time)
+4. [Additional Autoscaler Build-Time Options](#additional-autoscaler-build-time-options)
+
+# Introduction
+
 Fenzo regulates autoscaling in two ways:
 
 1. by applying Fenzo’s resource shortfall evaluation to estimate resource needs based on the current task workload
@@ -40,26 +55,6 @@ You always define your autoscale groups when you build your task scheduler, by m
                                    ⋮
                                    .build();
 
-## Additional Autoscaler Build-Time Options
-
-You can modify Fenzo&#8217;s autoscaling process with some additional build-time methods:
-
-    myScheduler = new TaskScheduler.Builder()
-                                   .withAutoScaleByAttributeName(someAttributeName)
-                                   .withAutoScaleDownBalancedByAttributeName(someAttributeName) // optional
-                                   .withAutoScalerMapHostnameAttributeName(TBD)                 // optional
-                                   .withAutoscalerCallback(TBD)                                 // optional ?TBD
-                                   ⋮
-                                   .build();
-
-The following table explains these methods:
-
-| **method** | **description** |
-|------------|-----------------|
-| `.withAutoScaleDownBalancedByAttributeName()` | Call this method to tell the autoscaler to try to maintain a balance of host varieties when it scales down a cluster. Pass the method a host attribute, and the autoscaler will attempt to scale down in such a way as to maintain a similar number of hosts with each value for that attribute. |
-| `.withAutoScalerMapHostnameAttributeName()` | *TBD: I can't make heads or tales of this one* |
-| `.withAutoScalerCallback()` | *TBD: is this responsible for doing the autoscaling, or is it just a notification sort of thing* |
-
 ## Adding Rules to Your Task Scheduler at Build Time
 
 To build a task scheduler with custom autoscale rules, call its `withAutoScaleRule()` builder method. Pass this method an object that implements the `AutoScaleRule` interface that describes an autoscale rule. The Fenzo autoscaler will apply this rule to the hosts in the group to which it applies. You define which rule applies to which group of hosts by means of the rule&#8217;s `getRuleName()` method, which returns the value of the host attribute you defined with `.withAutoScaleByAttributeName()` for all hosts in the group the rule applies to.
@@ -85,3 +80,23 @@ The following `TaskScheduler` methods allow you to add or change the autoscale r
 | `setAutoscalerCallback()`     | Change the callback routine you established at build time, or add a callback routine if you did not do so at build time. Fenzo calls this routine each time it performs a scale up or scale down action, and indicates to the callback what rule prompted the action. |
 
 *TBD: what happens if an autoscale group does not have any rule that applies to it?*
+
+# Additional Autoscaler Build-Time Options
+
+You can modify Fenzo&#8217;s autoscaling process with some additional build-time methods:
+
+    myScheduler = new TaskScheduler.Builder()
+                                   .withAutoScaleByAttributeName(someAttributeName)
+                                   .withAutoScaleDownBalancedByAttributeName(someAttributeName) // optional
+                                   .withAutoScalerMapHostnameAttributeName(TBD)                 // optional
+                                   .withAutoscalerCallback(TBD)                                 // optional ?TBD
+                                   ⋮
+                                   .build();
+
+The following table explains these methods:
+
+| **method** | **description** |
+|------------|-----------------|
+| `.withAutoScaleDownBalancedByAttributeName()` | Call this method to tell the autoscaler to try to maintain a balance of host varieties when it scales down a cluster. Pass the method a host attribute, and the autoscaler will attempt to scale down in such a way as to maintain a similar number of hosts with each value for that attribute. |
+| `.withAutoScalerMapHostnameAttributeName()` | *TBD: I can't make heads or tales of this one* |
+| `.withAutoScalerCallback()` | *TBD: is this responsible for doing the autoscaling, or is it just a notification sort of thing* |
