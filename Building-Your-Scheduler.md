@@ -4,15 +4,15 @@ The core of Fenzo is the task scheduler. This page explains how to build a task 
 
 1. [Introducing the Task Scheduler Object](#introducing-the-task-scheduler-object)
     1. [The Task Scheduling Loop](#the-task-scheduling-loop)
-1. [How to Build a Task Scheduler Object](#how-to-build-a-task-scheduler-object)
+2. [How to Build a Task Scheduler Object](#how-to-build-a-task-scheduler-object)
     1. [The Builder Pattern](#the-builder-pattern)
-    1. [Your Options when Building Your Task Scheduler](#your-options-when-building-your-task-scheduler)
-    1. [How to Modify Your Task Scheduler After Building It](#how-to-modify-your-task-scheduler-after-building-it)
-1. [Scheduling Tasks](#scheduling-tasks)
+    2. [Your Options when Building Your Task Scheduler](#your-options-when-building-your-task-scheduler)
+    3. [How to Modify Your Task Scheduler After Building It](#how-to-modify-your-task-scheduler-after-building-it)
+3. [Scheduling Tasks](#scheduling-tasks)
     1. [Tasks and Offers](#tasks-and-offers)
-    1. [The scheduleOnce Method](#the-scheduleonce-method)
-1. [Managing Resource Offers](#managing-resource-offers)
-1. [Discovering the Current System State](#discovering-the-current-system-state)
+    2. [The scheduleOnce Method](#the-scheduleonce-method)
+4. [Managing Resource Offers](#managing-resource-offers)
+5. [Discovering the Current System State](#discovering-the-current-system-state)
 
 # Introducing the Task Scheduler Object
 
@@ -119,9 +119,7 @@ When you implement this interface for your task, you give Fenzo the insight into
 
 ### The VirtualMachineLease Object
 
-You describe each resource offer by means of an object that implements the <code>[VirtualMachineLease](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/VirtualMachineLease.html)</code> interface.
-
-*TBD: Q: where does this object come from? does Mesos provide it? do you implement it yourself? A: Will add a helper utility/adapter from Mesos offer to this lease object.*
+You describe each Mesos resource offer by means of an object that implements the <code>[VirtualMachineLease](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/VirtualMachineLease.html)</code> interface.  You can get such an object by passing the `Offer` object that represents that Mesos offer into the <code>[VMLeaseObject](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/VMLeaseObject.html)</code> constructor.
 
 ## The scheduleOnce Method
 
