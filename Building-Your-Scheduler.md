@@ -1,3 +1,19 @@
+The core of Fenzo is the task scheduler. This page explains how to build a task scheduler that is appropriate to your needs, and then how to use it to schedule tasks.
+
+**Contents:**
+
+1. [Introducing the Task Scheduler Object](#introducing-the-task-scheduler-object)
+    1. [The Task Scheduling Loop](#the-task-scheduling-loop)
+1. [How to Build a Task Scheduler Object](#how-to-build-a-task-scheduler-object)
+    1. [The Builder Pattern](#the-builder-pattern)
+    1. [Your Options when Building Your Task Scheduler](#your-options-when-building-your-task-scheduler)
+    1. [How to Modify Your Task Scheduler After Building It](#how-to-modify-your-task-scheduler-after-building-it)
+1. [Scheduling Tasks](#scheduling-tasks)
+    1. [Tasks and Offers](#tasks-and-offers)
+    1. [The scheduleOnce Method](#the-scheduleonce-method)
+1. [Managing Resource Offers](#managing-resource-offers)
+1. [Discovering the Current System State](#discovering-the-current-system-state)
+
 # Introducing the Task Scheduler Object
 
 The <code>[TaskScheduler](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/TaskScheduler.html)</code> class defines an object that you can use to optimize the assignment of tasks to hosts within a Mesos framework.
@@ -107,7 +123,7 @@ You describe each resource offer by means of an object that implements the <code
 
 *TBD: Q: where does this object come from? does Mesos provide it? do you implement it yourself? A: Will add a helper utility/adapter from Mesos offer to this lease object.*
 
-## Simple Mode: scheduleOnce()
+## The scheduleOnce Method
 
 The <code>[scheduleOnce()](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/TaskScheduler#scheduleOnce-java.util.List-java.util.List-)</code> method accepts a list of those tasks you would like to assign (in the form of `TaskRequest` objects), and a list of new resource offers (in the form of `VirtualMachineLease` objects). It then attempts to assign those tasks to hosts, based on both those new offers it is passed, and any unused and unexpired offers from previous such calls.
 
@@ -170,3 +186,7 @@ Other `TaskScheduler` methods enable you to get insights into the current state 
 | `getVmCurrentStates()` | Call this to get the status of all known hosts, such as which tasks are running on them, which new tasks are assigned to them, and what resources are available on them. |
 
 Another `TaskScheduler` method allows you to set a callback that the task scheduler will call whenever it performs an autoscale action: <code>[setAutoscalerCallback()](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/TaskScheduler.html#setAutoscalerCallback-com.netflix.fenzo.functions.Action1-)</code>. The callback you pass to this method receives an indication of what autoscale rule prompted the action and whether the action was to scale up or scale down the autoscale group. See also: [[Autoscaling]].
+
+For more information on these methods and other methods that allow you to get insight into the behavior of Fenzo and the tasks and hosts it manages, see [[Insights]].
+
+*TBD: perhaps this subsection should be omitted in favor of the [[Insights]] chapter.*
