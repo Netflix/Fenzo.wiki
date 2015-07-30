@@ -1,5 +1,21 @@
 You tell the Fenzo scheduler how best to match hosts to tasks by using scheduling optimization plugins. You can write your own, or use those that are part of Fenzo.
 
+**Contents:**
+
+1. [Introduction](#introduction)
+2. [The Built-In Bin Packing Scheduling Optimizers](#the-built-in-bin-packing-scheduling-optimizers)
+    1. [CPU Bin Packer — `cpuBinPacker`](cpu-bin-packer--cpubinpacker)
+    2. [Memory Bin Packer — `memoryBinPacker`](#memory-bin-packer--memorybinpacker)
+    3. [Network Bin Packer — `networkBinPacker`](#network-bin-packer--networkbinpacker)
+    4. [CPU/Memory Bin Packer — `cpuMemBinPacker`](#cpumemory-bin-packer--cpumembinpacker)
+    5. [CPU/Memory/Network Bin Packer — `cpuMemNetworkBinPacker`](#cpumemorynetwork-bin-packer--cpumemnetworkbinpacker)
+    6. [Using Constraints as Scheduling Optimizers](#using-constraints-as-scheduling-optimizers)
+3. [Building Your Own Scheduling Optimization Plugin](#building-your-own-scheduling-optimization-plugin)
+    1. [Implementing the `VMTaskFitnessCalculator` Interface](#implementing-the-vmtaskfitnesscalculator-interface)
+    2. [Combining Existing Scheduling Optimization Plugins](#combining-existing-scheduling-optimization-plugins)
+
+# Introduction
+
 You incorporate a scheduling optimizer when you build your task scheduler by calling its builder&#8217;s <code>[.withFitnessCalculator()](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/TaskScheduler.Builder.html#withFitnessCalculator-com.netflix.fenzo.VMTaskFitnessCalculator-)</code> method. That method takes a scheduling optimization plugin object, that is, one that implements the <code>[VMTaskFitnessCalculator](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/VMTaskFitnessCalculator.html)</code> interface.
 
 *TBD: are "scheduling optimization plugin" and "fitness calculator" and "soft constraint" interchangeable terms? should I be using one or the other consistently?*
@@ -16,7 +32,7 @@ A [&ldquo;bin packing&rdquo;](https://en.wikipedia.org/wiki/Bin_packing_problem)
 
 These scheduling optimizers are available to you as attributes of the <code>[BinPackingFitnessCalculators](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/plugins/BinPackingFitnessCalculators.html)</code> class.
 
-## CPU Bin Packer &mdash; `cpuBinPacker`
+## CPU Bin Packer — `cpuBinPacker`
 
 The CPU bin packer returns a value indicating how close a particular host would be to utilizing its full CPU capacity if a particular task were assigned to the host.  The exact calculation is:
 
@@ -24,7 +40,7 @@ The CPU bin packer returns a value indicating how close a particular host would 
 
 If a proposed task will use all of the remaining CPUs on a host, this returns 1.0, indicating that by CPU bin packing standards, the host is a perfect fit for the task. If not, it returns some positive number less than 1.0 indicating how well this task promotes a CPU bin packing strategy.
 
-## Memory Bin Packer &mdash; `memoryBinPacker`
+## Memory Bin Packer — `memoryBinPacker`
 
 The memory bin packer returns a value indicating how close a particular host would be to utilizing its full memory capacity if a particular task were assigned to the host.  The exact calculation is:
 
@@ -32,7 +48,7 @@ The memory bin packer returns a value indicating how close a particular host wou
 
 If a proposed task will use all of the remaining memory on a host, this returns 1.0, indicating that by memory bin packing standards, the host is a perfect fit for the task. If not, it returns some positive number less than 1.0 indicating how well this task promotes a memory bin packing strategy.
 
-## Network Bin Packer &mdash; `networkBinPacker`
+## Network Bin Packer — `networkBinPacker`
 
 The network bin packer returns a value indicating how close a particular host would be to utilizing its full bandwidth capacity if a particular task were assigned to the host.  The exact calculation is:
 
@@ -40,13 +56,13 @@ The network bin packer returns a value indicating how close a particular host wo
 
 If a proposed task will use all of the remaining bandwidth available to a host, this returns 1.0, indicating that by network bin packing standards, the host is a perfect fit for the task. If not, it returns some positive number less than 1.0 indicating how well this task promotes a network bin packing strategy.
 
-## CPU/Memory Bin Packer &mdash; `cpuMemBinPacker`
+## CPU/Memory Bin Packer — `cpuMemBinPacker`
 
 The CPU/memory bin packer combines the results from the CPU and memory bin packing calculations (as described above), weighting each calculation equally, in order to come up with its own fitness calculation.  The exact calculation is:
 
 > cpuMemoryFitness = (cpuFitness + memoryFitness) / 2.0
 
-## CPU/Memory/Network Bin Packer &mdash; `cpuMemNetworkBinPacker`
+## CPU/Memory/Network Bin Packer — `cpuMemNetworkBinPacker`
 
 The CPU/memory/network bin packer combines the results from the CPU, memory, and network bin packing calculations (as described above), weighting each calculation equally, in order to come up with its own fitness calculation.  The exact calculation is:
 
