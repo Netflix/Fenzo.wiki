@@ -1,4 +1,12 @@
-You can restrict the amount of resources (CPU cores, disk space, memory, and bandwidth) available to a group of tasks, such that a new task in that group will not be assigned even to an available and fit host if that task would cause the group of tasks to exceed those resource limits.
+You can restrict the amount of resources (CPU cores, disk space, memory, and bandwidth) available to a group of tasks, such that a new task in that group will not be assigned even to an available and fit host if that task would cause the group of tasks to exceed those resource limits. This page explains how to establish such limits.
+
+**Contents:**
+
+1. [Defining Resource Allocation Limits](#defining-resource-allocation-limits)
+2. [Defining Task Groups](#defining-task-groups)
+3. [Assigning Resource Allocation Limits to Task Groups](#assigning-resource-allocation-limits-to-task-groups)
+    1. [Adding Resource Allocation Limits to Your Task Scheduler at Build Time](#adding-resource-allocation-limits-to-your-task-scheduler-at-build-time)
+    2. [Adding or Changing Your Resource Allocation Limits at Run Time](#adding-or-changing-your-resource-allocation-limits-at-run-time)
 
 # Defining Resource Allocation Limits
 
@@ -21,7 +29,7 @@ Create a resource allocation definition object by chaining these methods, like i
                                                     .withNetworkMbps(maxBandwidth)
                                                     .build();
 
-# How Task Groups Are Defined
+# Defining Task Groups
 
 Each task request is defined as an object that implements the <code>[TaskRequest](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/TaskRequest.html)</code> interface, which includes the `taskGroupName()` method that returns the name of the task group the task belongs to. If this name matches the name of an active resource allocations limits rule that, when it was built, was passed the same name as *its* task group name, the resource allocations limits will apply to that task.
 
