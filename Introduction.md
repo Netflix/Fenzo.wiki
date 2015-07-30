@@ -7,7 +7,7 @@ This page introduces the features of Fenzo, which will be discussed in greater d
     * [Resource Allocation Limits](#resource-allocation-limits)
     * [Fitness Evaluation](#fitness-evaluation)
     * [Autoscaling](#autoscaling)
-3. [Troubleshooting](#troubleshooting)
+3. [Insights and Troubleshooting](#insights-and-troubleshooting)
 
 ## Introducing Fenzo
 
@@ -72,10 +72,8 @@ Fenzo regulates autoscaling in two ways:
 
 For more information, see [[Autoscaling]].
 
-## Troubleshooting
+## Insights and Troubleshooting
 
-*TBD: e.g. how to get visibility into why tasks aren't getting assigned or how efficiently hosts are being used*. "The scheduling assignments result contains all assignment failures encountered by each task that found no successful allocation. That is available in the result obtained from the main scheduling method `scheduleOnce()` in `TaskScheduler`."*
-
-For more information on troubleshooting, see [[Insights]].
+Fenzo includes a variety of methods with which you can get insight into how tasks are being assigned, what resources they are using, what hosts are available and what resources they have, how long the scheduling process is taking, what is causing some tasks to fail to be scheduled, and so forth.  For more information, see [[Insights]].
 
 *TBD: anything we should add about mixing long-running tasks like services/stream processors and short-running tasks, or distinguishing between them, etc.?*
