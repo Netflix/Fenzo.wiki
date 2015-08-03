@@ -30,6 +30,8 @@ To govern the trade-off between assignment optimization and speed, you provide a
 
 In this way, Fenzo can evaluate fitness on a subset of the hosts, until one is found with a good enough fitness value. You can dynamically control the speed of task assignment and its trade off with fitness optimization as needed by changing this &ldquo;good enough&rdquo; function.
 
+You may also apply certain *constraints* to tasks, such that a host must meet these constraints before Fenzo will consider assigning the task to that host. Constraints may be &ldquo;hard&rdquo; or &ldquo;soft.&rdquo; Fenzo evaluates the hard constraints first. If a host fails to meet a hard constraint, Fenzo will not consider that host for the task. If that host does meet all hard constraints, Fenzo will then evaluate the soft constraints along with the fitness evaluation plugins: The fitness score for a host is an aggregation of the results of the fitness evaluation plugins and the soft constraints.
+
 ## Scheduler Options
 
 You have a variety of options when you first initialize, or *build*, your Fenzo scheduler.
