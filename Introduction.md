@@ -3,17 +3,32 @@ This page introduces the features of Fenzo, which will be discussed in greater d
 **Contents:**
 
 1. [Introducing Fenzo](#introducing-fenzo)
-2. [Scheduler Options](#scheduler-options)
-    * [Resource Allocation Limits](#resource-allocation-limits)
-    * [Fitness Evaluation](#fitness-evaluation)
-    * [Autoscaling](#autoscaling)
-3. [Insights and Troubleshooting](#insights-and-troubleshooting)
+2. [Scheduling Strategy](#scheduling-strategy)
+3. [Scheduler Options](#scheduler-options)
+    1. [Resource Allocation Limits](#resource-allocation-limits)
+    2. [Fitness Evaluation](#fitness-evaluation)
+    3. [Autoscaling](#autoscaling)
+4. [Insights and Troubleshooting](#insights-and-troubleshooting)
 
 ## Introducing Fenzo
 
 Fenzo implements a task scheduler for tasks that run in a cluster. It lets Mesos handle the networking infrastructure, fault tolerance primitives, and resource isolation for launching these tasks and concentrates on optimizing scheduling. You use Fenzo by incorporating it into the *framework* (or frameworks) that you develop on top of Mesos.
 
 The additional `fenzo-triggers` utility library allows you to integrate cron-like triggers into Fenzo. It is not documented in this wiki.
+
+## Scheduling Strategy
+
+Often, a task may be appropriate for more than one host. You want to choose the best host for the task, being aware that by picking a host you also affect future task assignments.
+
+One strategy for choosing a host for a task is the first-fit strategy (picking the first host that is fit for the task). This is computationally fast, but it may be sub-optimal. For example, it may fragment the resources on the host and make it less able to fit a larger task in the future, or it may place tasks with widely varying completion times on the same host, which would prevent the host from being considered for removal from the cluster if needed (such removal can be beneficial for scaling down an elastic cluster when demand tapers, or to reduce power consumption in the data center by leaving more hosts idle). 
+
+On the other hand, it can be computationally expensive to find optimal assignments for all tasks on a large number of hosts, even if you do not reassign running tasks. 
+
+Fenzo adopts a strategy of scoring hosts for a task placement, with higher scores indicating better &ldquo;fitness.&rdquo; This scoring is performed by a plugin that rates the fitness of a task on a given host. Fenzo includes some built-in plugins that you can use for some common bin packing use cases; these are described in the following section of this page. You can also write your own custom plugins if none of the built-in plugins meet your needs.
+
+To govern the trade-off between assignment optimization and speed, you provide a function to Fenzo that determines if the fitness of a host is &ldquo;good enough.&rdquo; If that function says that the fitness of a host is good enough, Fenzo will stop its search for a more optimal host. Fitness evaluators return a value between 0.0 and 1.0, with 0.0 indicating that the task doesn&#8217;t fit, and 1.0 indicating that the task fits perfectly. Values between the extremes indicate the relative degree of fitness. 
+
+In this way, Fenzo can evaluate fitness on a subset of the hosts, until one is found with a good enough fitness value. You can dynamically control the speed of task assignment and its trade off with fitness optimization as needed by changing this &ldquo;good enough&rdquo; function.
 
 ## Scheduler Options
 
