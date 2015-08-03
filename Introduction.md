@@ -13,6 +13,8 @@ This page introduces the features of Fenzo, which will be discussed in greater d
 
 Fenzo implements a task scheduler for tasks that run in a cluster. It lets Mesos handle the networking infrastructure, fault tolerance primitives, and resource isolation for launching these tasks and concentrates on optimizing scheduling. You use Fenzo by incorporating it into the *framework* (or frameworks) that you develop on top of Mesos.
 
+The additional `fenzo-triggers` utility library allows you to integrate cron-like triggers into Fenzo. It is not documented in this wiki.
+
 ## Scheduler Options
 
 You have a variety of options when you first initialize, or *build*, your Fenzo scheduler.
