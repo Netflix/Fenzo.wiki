@@ -85,8 +85,6 @@ The sample Fenzo-aware Mesos framework implemented as the <code>[com.netflix.fen
                 })
                 .build();
 
-*TBD: Q: Is Fenzo going to be available on Java8, and if so can we make these code examples simpler? A: We want to keep Fenzo at Java 7 compatibility.*
-
 ## How to Modify Your Task Scheduler After Building It
 
 In addition to those customizations you can make to your task scheduler as you build it, you can also change its behavior after you have built it and while it is operating. These are the `TaskScheduler` methods you can use to modify the behavior of your previously-built `TaskScheduler`:
