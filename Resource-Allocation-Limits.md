@@ -15,11 +15,11 @@ You define resource allocation limit on a per-task-group basis by means of an ob
 | **method**          | **parameter** | **description** |
 |---------------------|---------------|-----------------|
 | `withCores()`       | `double`      | Limits the number of cores the task group can use to the number you pass in to this method. |
-| `withDisk()`        | `double`      | Limits the amount of disk space the task group can use to the number you pass in to this method. *TBD: units?* |
-| `withMemory()`      | `double`      | Limits the amount of memory the task group can use to the number you pass in to this method. *TBD: units?* |
+| `withDisk()`        | `double`      | Limits the amount of disk space the task group can use to the number of MB you pass in to this method. |
+| `withMemory()`      | `double`      | Limits the amount of memory the task group can use to the number of MB you pass in to this method. |
 | `withNetworkMbps()` | `double`      | Limits the amount of bandwidth the task group can use to the number of megabits per second you pass in to this method. |
 
-*TBD: is there some magic number (e.g. -1) you can return to indicate that a particular resource is unlimited, or can you omit some of the limitations?*
+If you do not want to limit the task group&#8217;s use of one or more of these resources, you can simply omit the associated builder method. In this case, the resource allocation limit for the associated resource is `Double.MAX_VALUE` &mdash; that is, it is effectively unlimited.
 
 Create a resource allocation definition object by chaining these methods, like in this example:
 
