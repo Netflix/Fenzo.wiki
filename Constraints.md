@@ -5,8 +5,6 @@ One way to match hosts to tasks is by means of host constraints. For example, yo
 **Contents:**
 
 1. [Introduction](#introduction)
-2. [Evaluating a Constraint](#evaluating-a-constraint)
-    1. [Making a Constraint Soft](#making-a-constraint-soft)
 3. [Fenzo’s Built-In Constraint Options](#fenzos-built-in-constraint-options)
     1. [Constraints that Operate on Single Tasks](#constraints-that-operate-on-single-tasks)
         * [Exclusive Host Constraint](#exclusive-host-constraint)
@@ -16,45 +14,13 @@ One way to match hosts to tasks is by means of host constraints. For example, yo
         * [Balanced Host Attribute Constraint](#balanced-host-attribute-constraint)
 4. [Creating Your Own Constraint Variety](#creating-your-own-contraint-variety)
 5. [Making the Task Scheduler Aware of Your Constraints](#making-the-task-scheduler-aware-of-your-constraints)
-
+    1. [Making a Constraint Soft](#making-a-constraint-soft)
 
 # Introduction
 
 You can decide whether to treat any of these constraints as a *hard* constraint (a simple boolean thumbs-up or thumbs-down) or as a *soft* constraint (a more nuanced measure of acceptability).
 
 You can use any of a set of constraints that are built-in to Fenzo, and you may also implement your own constraints if none of these suit your needs.
-
-# Evaluating a Constraint
-
-*TBD: is this something the reader will ever do, or is evaluation always done internally by the scheduler?*
-
-To evaluate whether a task is appropriate to be assigned to a host, according to the criteria of a particular constraint evaluator, call that evaluator’s <code>[evaluate()](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/ConstraintEvaluator.html#evaluate-com.netflix.fenzo.TaskRequest-com.netflix.fenzo.VirtualMachineCurrentState-com.netflix.fenzo.TaskTrackerState-)</code> function. You pass that function three parameters:
-
-| **parameter**      | **description** |
-|--------------------|-----------------|
-| `taskRequest`      | a <code>[TaskRequest](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/TaskRequest.html)</code> object that describes the task to be assigned |
-| `targetVM`         | a <code>[VirtualMachineCurrentState](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/VirtualMachineCurrentState.html)</code> object that describes the host |
-| `taskTrackerState` | a <code>[TaskTrackerState](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/TaskTrackerState.html)</code> object that describes the current state of task assignments in the system at large |
-
-The function returns a <code>[Result](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/ConstraintEvaluator.Result.html)</code> object. This object has two methods that you can use to obtain the result of the constraint evaluation:
-
-| **method**           | **description** |
-|----------------------|-----------------|
-| `isSuccessful()`     | returns `true` if the host satisfies the constraint, or `false` otherwise |
-| `getFailureReason()` | returns a string that describes why the host did not satisfy the constraint (or an empty string of the host *did* satisfy the constraint) |
-
-## Making a Constraint Soft
-
-A `ConstraintEvaluator` by default implements a *hard* constraint, that is, one that either is or is not successful, with no middle ground.  However, you may want to include a constraint in a fitness calculation (see [[Scheduling Optimization Plugins]]), in which case you want the evaluation of the constraint expressed as a value on the 0.0&ndash;1.0 fitness scale.
-
-In many cases, this conversion will merely map a constraint failure to 0.0 and a constraint success to 1.0 without any values in-between, but in some cases, such as with the Balanced Host Attribute Constraint described below, when you convert the constraint into a soft constraint this increases its precision considerably.
-
-*TBD: Why does `BalancedHostAttrConstraint` implement its own `asSoftConstraint()` class method while for other constraints you have to reach outside the class to `AsSoftConstraint.asSoftConstraint()` for this functionality? Why don't all `ConstraintEvaluator`s have overridable `asSoftConstraint` methods built-in?*
-
-Once you have converted your constraint into a soft constraint, you have two options for using it:
-
-1. To apply your soft constraint to a *particular* task, implement that task&#8217;s `TaskRequest` object so that its <code>[getSoftConstraints()](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/TaskRequest.html#getSoftConstraints--)</code> method includes your soft constraint in the List it returns. Fenzo will then average the results of all of the soft constraints in this list, along with the results of the task scheduler&#8217;s fitness calculator (see [[Scheduling Optimization Plugins]]), to determine the fitness of a host for the task.
-2. To apply your soft constraint globally, to *all* tasks, either assign it directly as the fitness calculator for your task scheduler (by passing your soft constraint into the <code>[.withFitnessCalculator()](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/TaskScheduler.Builder.html#withFitnessCalculator-com.netflix.fenzo.VMTaskFitnessCalculator-)</code> builder method) or incorporate it into a more complex fitness calculator of your own devising (see [[Combining Existing Scheduling Optimization Plugins|Scheduling-Optimization-Plugins#combining-existing-scheduling-optimization-plugins]]).
 
 # Fenzo’s Built-In Constraint Options
 
@@ -159,4 +125,19 @@ If you want your constraint simply to map its hard success/failure to a soft 1.0
 
 # Making the Task Scheduler Aware of Your Constraints
 
-You typically apply a constraint on a per-task basis (though see the section on soft constraints, above, for a method of applying a constraint globally).  To apply a constraint to a task, implement the task&#8217;s `TaskRequest` object so that its <code>[getHardConstraints()](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/TaskRequest.html#getHardConstraints--)</code> method includes your constraint in the List it returns. Fenzo will apply each constraint in this list to the hosts it evaluates for the task. If any of these constraints fails, Fenzo will disqualify that host from hosting the task and will move on to evaluating the next host.
+You typically apply a hard constraint on a per-task basis (though see the section on soft constraints, below, for a method of applying a constraint globally).  To apply a constraint to a task, implement the task&#8217;s `TaskRequest` object so that its <code>[getHardConstraints()](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/TaskRequest.html#getHardConstraints--)</code> method includes your constraint in the List it returns. Fenzo will apply each constraint in this list to the hosts it evaluates for the task. If any of these constraints fails, Fenzo will disqualify that host from hosting the task and will move on to evaluating the next host.
+
+The task scheduler handles soft constraints differently, as shown in the following section:
+
+## Making a Constraint Soft
+
+A `ConstraintEvaluator` by default implements a *hard* constraint, that is, one that either is or is not successful, with no middle ground.  However, you may want to include a constraint in a fitness calculation (see [[Scheduling Optimization Plugins]]), in which case you want the evaluation of the constraint expressed as a value on the 0.0&ndash;1.0 fitness scale.
+
+In many cases, this conversion will merely map a constraint failure to 0.0 and a constraint success to 1.0 without any values in-between, but in some cases, such as with the Balanced Host Attribute Constraint described below, when you convert the constraint into a soft constraint this increases its precision considerably.
+
+*TBD: Why does `BalancedHostAttrConstraint` implement its own `asSoftConstraint()` class method while for other constraints you have to reach outside the class to `AsSoftConstraint.asSoftConstraint()` for this functionality? Why don't all `ConstraintEvaluator`s have overridable `asSoftConstraint` methods built-in?*
+
+Once you have converted your constraint into a soft constraint, you have two options for using it:
+
+1. To apply your soft constraint to a *particular* task, implement that task&#8217;s `TaskRequest` object so that its <code>[getSoftConstraints()](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/TaskRequest.html#getSoftConstraints--)</code> method includes your soft constraint in the List it returns. Fenzo will then average the results of all of the soft constraints in this list, along with the results of the task scheduler&#8217;s fitness calculator (see [[Scheduling Optimization Plugins]]), to determine the fitness of a host for the task.
+2. To apply your soft constraint globally, to *all* tasks, either assign it directly as the fitness calculator for your task scheduler (by passing your soft constraint into the <code>[.withFitnessCalculator()](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/TaskScheduler.Builder.html#withFitnessCalculator-com.netflix.fenzo.VMTaskFitnessCalculator-)</code> builder method) or incorporate it into a more complex fitness calculator of your own devising (see [[Combining Existing Scheduling Optimization Plugins|Scheduling-Optimization-Plugins#combining-existing-scheduling-optimization-plugins]]).
