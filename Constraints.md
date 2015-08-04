@@ -1,19 +1,17 @@
-*TBD: it would be best not to use "target" and "host" and "VM"/"virtual machine" interchangeably if they mean the same thing; choose one term and use it consistently, or use distinct terms only when you mean to refer to distinct things. The API uses all three terms, and it's hard for me to distinguish whether or not they really refer to three different things or to different names for the same thing. The Mesos docs seem to prefer terms like "slave" and "node".*
-
 One way to match hosts to tasks is by means of host constraints. For example, your task may demand that it is the only task to be running on the host, or that it run on a host of a particular type, or that a certain set of tasks each runs in a different zone or on a different host. This page explains how to use host constraints.
 
 **Contents:**
 
 1. [Introduction](#introduction)
-3. [Fenzo’s Built-In Constraint Options](#fenzos-built-in-constraint-options)
+2. [Fenzo’s Built-In Constraint Options](#fenzos-built-in-constraint-options)
     1. [Constraints that Operate on Single Tasks](#constraints-that-operate-on-single-tasks)
         * [Exclusive Host Constraint](#exclusive-host-constraint)
         * [Host Attribute Value Constraint](#host-attribute-value-constraint)
     2. [Constraints that Operate on Groups of Tasks](#constraints-that-operate-on-groups-of-tasks)
         * [Unique Host Attribute Constraint](#unique-host-attribute-constraint)
         * [Balanced Host Attribute Constraint](#balanced-host-attribute-constraint)
-4. [Creating Your Own Constraint Variety](#creating-your-own-contraint-variety)
-5. [Making the Task Scheduler Aware of Your Constraints](#making-the-task-scheduler-aware-of-your-constraints)
+3. [Creating Your Own Constraint Variety](#creating-your-own-contraint-variety)
+4. [Making the Task Scheduler Aware of Your Constraints](#making-the-task-scheduler-aware-of-your-constraints)
     1. [Making a Constraint Soft](#making-a-constraint-soft)
 
 # Introduction
@@ -135,7 +133,7 @@ A `ConstraintEvaluator` by default implements a *hard* constraint, that is, one 
 
 In many cases, this conversion will merely map a constraint failure to 0.0 and a constraint success to 1.0 without any values in-between, but in some cases, such as with the Balanced Host Attribute Constraint described below, when you convert the constraint into a soft constraint this increases its precision considerably.
 
-*TBD: Why does `BalancedHostAttrConstraint` implement its own `asSoftConstraint()` class method while for other constraints you have to reach outside the class to `AsSoftConstraint.asSoftConstraint()` for this functionality? Why don't all `ConstraintEvaluator`s have overridable `asSoftConstraint` methods built-in?*
+If your constraint implements an `asSoftConstraint()` method, as [the Balanced Host Attribute Constraint](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/plugins/BalancedHostAttrConstraint.html) does, use that method to get a nuanced soft constraint. Otherwise, pass your constraint object to the <code>[AsSoftConstraint](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/AsSoftConstraint.html).[get()](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/AsSoftConstraint.html#get-com.netflix.fenzo.ConstraintEvaluator-)</code> method to get a soft constraint that maps success/failure to 1.0/0.0.
 
 Once you have converted your constraint into a soft constraint, you have two options for using it:
 
