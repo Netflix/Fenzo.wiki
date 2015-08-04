@@ -98,5 +98,5 @@ The following table explains these methods:
 | **method** | **description** |
 |------------|-----------------|
 | `.withAutoScaleDownBalancedByAttributeName()` | Call this method to tell the autoscaler to try to maintain a balance of host varieties when it scales down a cluster. Pass the method a host attribute, and the autoscaler will attempt to scale down in such a way as to maintain a similar number of hosts with each value for that attribute. |
-| `.withAutoScalerMapHostnameAttributeName()` | *TBD: I can't make heads or tales of this one* |
-| `.withAutoScalerCallback()` | *TBD: is this responsible for doing the autoscaling, or is it just a notification sort of thing* |
+| `.withAutoScalerMapHostnameAttributeName()` | In some circumstances (for instance with Amazon Web Services), the host name is not the correct identifier for the host in the context of an autoscaling action (for instance, in AWS, you need the EC2 instance identifier). If this is the case for your system, you need to implement a function that maps the host name to the identifier for the host in an autoscaling context so that Fenzo can perform autoscaling properly. You provide this function to the task manager by means of this builder method. |
+| `.withAutoScalerCallback()` | *TBD: this method is responsible for doing the scaling; it should probably be described in its own section. The UP action must create/start new VMs; the DOWN action must remove/terminate the VMs given as callback params* |
