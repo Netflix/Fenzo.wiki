@@ -63,8 +63,6 @@ You add this method in the builder chain for your task scheduler as in the follo
 
 Use the following methods to change the resource allocation limits to be enforced by an already-built task scheduler.
 
-*TBD: would Fenzo users ever call the routines in `ResAllocsEvaluater`?*
-
 | **method** | **description** |
 |------------|-----------------|
 | <code>[getResAllocs()](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/TaskScheduler.html#getResAllocs--)</code> | Call this method to get a Map that maps host group names to the `ResAllocs`-implementing object that governs the resource allocation limits for that group. |
