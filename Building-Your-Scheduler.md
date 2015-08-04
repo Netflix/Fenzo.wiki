@@ -160,6 +160,8 @@ You can also use the list of task assignment failures that is available through 
 
 *See the note above where I suggested that we drop the "two" modes. There is only one mode, previously referred to as the optimizing mode. The getTaskAssigner() and getTaskUnassigner() must be called for each task being launched and that has terminated.*
 
+*TBD: Mesos notifies the frameworks of task termination by means of a callback; the framework then calls getTaskUnassigner().call() to keep the accounting straight.*
+
 # Managing Resource Offers
 
 The task scheduler maintains a list of resource offers that you have passed it by means of the `scheduleOnce()` method and that remain unused. It will automatically reject any offers that remain unused longer than the expiration time that you established when you built the task scheduler. But you may also force certain of these offers (or all of them) to expire by calling one of the following `TaskScheduler` methods:
