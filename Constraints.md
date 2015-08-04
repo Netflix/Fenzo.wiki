@@ -51,6 +51,11 @@ In many cases, this conversion will merely map a constraint failure to 0.0 and a
 
 *TBD: Why does `BalancedHostAttrConstraint` implement its own `asSoftConstraint()` class method while for other constraints you have to reach outside the class to `AsSoftConstraint.asSoftConstraint()` for this functionality? Why don't all `ConstraintEvaluator`s have overridable `asSoftConstraint` methods built-in?*
 
+Once you have converted your constraint into a soft constraint, you have two options for using it:
+
+1. To apply your soft constraint to a *particular* task, implement that task&#8217;s `TaskRequest` object so that its <code>[getSoftConstraints()](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/TaskRequest.html#getSoftConstraints--)</code> method includes your soft constraint in the List it returns. Fenzo will then average the results of all of the soft constraints in this list, along with the results of the task scheduler&#8217;s fitness calculator (see [[Scheduling Optimization Plugins]]), to determine the fitness of a host for the task.
+2. To apply your soft constraint globally, to *all* tasks, either assign it directly as the fitness calculator for your task scheduler (by passing your soft constraint into the <code>[.withFitnessCalculator()](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/TaskScheduler.Builder.html#withFitnessCalculator-com.netflix.fenzo.VMTaskFitnessCalculator-)</code> builder method) or incorporate it into a more complex fitness calculator of your own devising (see [[Combining Existing Scheduling Optimization Plugins|Scheduling-Optimization-Plugins#combining-existing-scheduling-optimization-plugins]]).
+
 # Fenzo’s Built-In Constraint Options
 
 The constraint options that are built-in to Fenzo are the following:
@@ -61,8 +66,6 @@ The constraint options that are built-in to Fenzo are the following:
 * Constraints that operate on groups of tasks:
     * **Unique Host Attribute Constraint:** schedules a set of tasks so that each task ends up on a host that has a different value for some host attribute that you specify
     * **Balanced Host Attribute Constraint:** schedules a set of tasks so that they are distributed evenly among types of hosts, where the type is determined by the value of a particular host attribute
-
-*TBD: is stream locality accomplished with one of the above constraints or do you do it in some other way?*
 
 ## Constraints that Operate on Single Tasks
 
@@ -156,4 +159,4 @@ If you want your constraint simply to map its hard success/failure to a soft 1.0
 
 # Making the Task Scheduler Aware of Your Constraints
 
-*TBD: how do you make the scheduler aware of your constraints?*
+You typically apply a constraint on a per-task basis (though see the section on soft constraints, above, for a method of applying a constraint globally).  To apply a constraint to a task, implement the task&#8217;s `TaskRequest` object so that its <code>[getHardConstraints()](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/TaskRequest.html#getHardConstraints--)</code> method includes your constraint in the List it returns. Fenzo will apply each constraint in this list to the hosts it evaluates for the task. If any of these constraints fails, Fenzo will disqualify that host from hosting the task and will move on to evaluating the next host.
