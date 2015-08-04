@@ -72,9 +72,7 @@ This constraint schedules a set of tasks so that they are distributed evenly amo
 
 You decide which host attribute Fenzo will use to categorize hosts into groups when you construct the constraint.
 
-*TBD: describe 'expectedValues' constructor param (why is it needed?)*
-
-The `evaluate()` method of this constraint class looks at the current distribution of co-tasks among hosts to see how &ldquo;balanced&rdquo; they are. A distribution is perfectly balanced if every co-task is on a host with a different type (meaning it has a different value for the host attribute you chose when you constructed the Balanced Host Attribute Constraint). A distribution may still be balanced if some co-tasks are on hosts with the same type, if there is no way to distribute the tasks in a way that maintains perfect balance. But this constraint attempts to minimize the difference between the number of co-tasks running on the host type with the *most* co-tasks running on it and the number of co-tasks running on the host type with the *least* co-tasks on it.
+When Fenzo evaluates a host using this constraint, it looks at the current distribution of co-tasks among hosts to see how &ldquo;balanced&rdquo; they are. A distribution is perfectly balanced if every co-task is on a host with a different type (meaning it has a different value for the host attribute you chose when you constructed the Balanced Host Attribute Constraint). A distribution may still be balanced if some co-tasks are on hosts with the same type, if there is no way to distribute the tasks in a way that maintains perfect balance. But this constraint attempts to minimize the difference between the number of co-tasks running on the host type with the *most* co-tasks running on it and the number of co-tasks running on the host type with the *least* co-tasks on it.
 
 The following table will help to illustrate this. It illustrates three scenarios, showing the initial distribution of tasks among host types and what that distribution would be if a new task were added to a &ldquo;blue&rdquo; host:
 
@@ -111,13 +109,15 @@ In Scenario 3 above, this calculation would result in the following fitness valu
 | blue         | 2 | (3&minus;2)÷3&nbsp;≈&nbsp;0.33 |
 |              | avg = ⌈(3+1+2+1)÷3⌉&nbsp;=&nbsp;3 | |
 
+When you construct a balanced host attribute constraint object, you pass the constructor an `expectedValues` parameter that indicates how many distinct values for your specified host attribute you expect there to be among all of the hosts Fenzo will be looking at.  Fenzo cannot intuit this value ahead of time, as it may receive initial resource offers that do not include one or more of the possible values, but it must know how many possible values to expect so that it can perform the balancing correctly.
+
 # Creating Your Own Constraint Variety
 
-To create your own constraint variety, create an object that implements the `ConstraintEvaluator` interface and write its `evaluate()` method to evaluate your chosen constraint.
+To create your own constraint variety, create an object that implements the <code>[ConstraintEvaluator](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/ConstraintEvaluator.html)</code> interface and write its <code>[evaluate()](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/ConstraintEvaluator.html#evaluate-com.netflix.fenzo.TaskRequest-com.netflix.fenzo.VirtualMachineCurrentState-com.netflix.fenzo.TaskTrackerState-)</code> method to evaluate hosts for whether they meet your chosen constraint.
 
-This method takes three attributes: a description of the task to be assigned, a description of a potential host for the task, and the current status of tasks and task assignments in the system at large. If you need more information than this, you may need to pass it in when your constraint object is constructed or obtain it in some other fashion.
+This method takes three attributes: a description of the task to be assigned, a description of a potential host for the task, and the current status of tasks and task assignments in the system at large. If you need more information than this, you may need to pass it in when your constraint object is constructed or to obtain it in some other fashion.
 
-Write your evaluation function to return a `Result` object that indicates whether the constraint was met or not.
+Write your evaluation function to return a <code[Result](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/ConstraintEvaluator.Result.html)</code> object that indicates whether the constraint was met or not.
 
 If you want your constraint simply to map its hard success/failure to a soft 1.0/0.0 when it is converted into a soft constraint, the existing `AsSoftConstraint` converter will do this automatically. Otherwise, you will also need to create some additional function capable of returning a `VMTaskFitnessCalculator` (a soft constraint) that performs a more nuanced fitness calculation that matches your constraint.
 
