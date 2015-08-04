@@ -61,11 +61,11 @@ Once you have converted your constraint into a soft constraint, you have two opt
 The constraint options that are built-in to Fenzo are the following:
 
 * Constraints that operate on single tasks:
-    * **Exclusive Host Constraint:** ensures that when a task is assigned to a host, it will be the only task assigned to that host
-    * **Host Attribute Value Constraint:** matches a task with a host that has a particular value for a particular host attribute
+    * **Exclusive Host Constraint** (<code>[ExclusiveHostConstraint](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/plugins/ExclusiveHostConstraint.html)</code>): ensures that when a task is assigned to a host, it will be the only task assigned to that host
+    * **Host Attribute Value Constraint** (<code>[HostAttrValueConstraint](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/plugins/HostAttrValueConstraint.html)</code>): matches a task with a host that has a particular value for a particular host attribute
 * Constraints that operate on groups of tasks:
-    * **Unique Host Attribute Constraint:** schedules a set of tasks so that each task ends up on a host that has a different value for some host attribute that you specify
-    * **Balanced Host Attribute Constraint:** schedules a set of tasks so that they are distributed evenly among types of hosts, where the type is determined by the value of a particular host attribute
+    * **Unique Host Attribute Constraint** (<code>[UniqueHostAttrConstraint](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/plugins/UniqueHostAttrConstraint.html)</code>): schedules a set of tasks so that each task ends up on a host that has a different value for some host attribute that you specify
+    * **Balanced Host Attribute Constraint** (<code>[BalancedHostAttrConstraint](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/plugins/BalancedHostAttrConstraint.html)</code>): schedules a set of tasks so that they are distributed evenly among types of hosts, where the type is determined by the value of a particular host attribute
 
 ## Constraints that Operate on Single Tasks
 
