@@ -15,12 +15,8 @@ You can tell Fenzo how, and under what conditions, it should scale the number of
 
 Fenzo regulates autoscaling in two ways:
 
-1. by applying Fenzo’s resource shortfall evaluation to estimate resource needs based on the current task workload
-2. by defining a set of autoscaling groups and then applying a set of rules, each specific to one such group, that specify the minimum and maximum number of idle hosts to allow and the cooldown period between autoscaling actions in which other such actions are forbidden
-
-You may instruct Fenzo to use either or both of these methods.
-
-*TBD: is there actually any situation in which you wouldn't define autoscale rules but would use the shortfall evaluator? If so, how would groups scale down?*
+1. by defining a set of autoscaling groups and then applying a set of rules, each specific to one such group, that specify the minimum and maximum number of idle hosts to allow and the cooldown period between autoscaling actions in which other such actions are forbidden
+2. by also applying Fenzo’s resource shortfall evaluation to estimate resource needs based on the current task workload, and to trigger a scale-up action when Fenzo believes resources are wanting
 
 # Shortfall Evaluation
 
@@ -38,7 +34,7 @@ You define an autoscale rule by means of an object that implements the <code>[Au
 
 | **method**                   | **returns** | **description** |
 |------------------------------|-------------|-----------------|
-| `getCoolDownSecs()`          | `long`      | *TBD: Does this regulate how often _this rule_ can cause a scale operation in _this group_, or how often a scale operation can be triggered by _any rule_ in _this group_, or by _this rule_ in _any group_, or by _any rule_ in _any group_?* |
+| `getCoolDownSecs()`          | `long`      | Return the number of seconds to wait after a scale action is triggered in a group before allowing another scale action to trigger in the same group. |
 | `getMaxIdleHostsToKeep()`    | `int`       | Return the maximum number of hosts in this autoscale group that Fenzo is to keep in idle readiness before it begins to scale down. |
 | `getMinIdleHostsToKeep()`    | `int`       | Return the minimum number of hosts in this autoscale group that Fenzo is to keep in idle readiness before it begins to scale up. |
 | `getRuleName()`              | `String`    | Return the value of the host attribute that defines this autoscale group, the attribute you set when you built your task scheduler by means of its builder&#8217;s `withAutoScaleByAttributeName()` method (see below). This name will be available to your autoscale callback by means of its <code>[AutoScaleAction](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/AutoScaleAction.html)</code>-implementing parameter. |
@@ -46,7 +42,7 @@ You define an autoscale rule by means of an object that implements the <code>[Au
 
 ## Defining Your Autoscale Groups
 
-Typically, you want to autoscale different sorts of hosts in different ways. To do this, you divide hosts into groups and apply different autoscale rules to each group. To define a group, you must identify (or create) a host attribute that uniquely defines which hosts belong to which group, so that every host in a particular group has the same value for that attribute, and no host in any other group has that value for that attribute. That is to say, every host must belong to a single group.
+Typically, you want to autoscale different sorts of hosts in different ways. To do this, you divide hosts into groups and apply a different autoscale rule to each group. To define a group, you must identify (or create) a host attribute that uniquely defines which hosts belong to which group, so that every host in a particular group has the same value for that attribute, and no host in any other group has that value for that attribute. That is to say, every host must belong to a single group.
 
 You always define your autoscale groups when you build your task scheduler, by means of its builder methods, like this:
 
@@ -79,8 +75,6 @@ The following `TaskScheduler` methods allow you to add or change the autoscale r
 | `removeAutoScaleRule()`       | Remove the rule that applies to a particular autoscale group. |
 | `setAutoscalerCallback()`     | Change the callback routine you established at build time, or add a callback routine if you did not do so at build time. Fenzo calls this routine each time it performs a scale up or scale down action, and indicates to the callback what rule prompted the action. |
 
-*TBD: what happens if an autoscale group does not have any rule that applies to it?*
-
 # Additional Autoscaler Build-Time Options
 
 You can modify Fenzo&#8217;s autoscaling process with some additional build-time methods:
@@ -89,7 +83,7 @@ You can modify Fenzo&#8217;s autoscaling process with some additional build-time
                                    .withAutoScaleByAttributeName(someAttributeName)
                                    .withAutoScaleDownBalancedByAttributeName(someAttributeName) // optional
                                    .withAutoScalerMapHostnameAttributeName(TBD)                 // optional
-                                   .withAutoscalerCallback(TBD)                                 // optional ?TBD
+                                   .withAutoscalerCallback(TBD)
                                    ⋮
                                    .build();
 
