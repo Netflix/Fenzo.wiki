@@ -12,7 +12,6 @@ The core of Fenzo is the task scheduler. This page explains how to build a task 
     1. [Tasks and Offers](#tasks-and-offers)
     2. [The scheduleOnce Method](#the-scheduleonce-method)
 4. [Managing Resource Offers](#managing-resource-offers)
-5. [Discovering the Current System State](#discovering-the-current-system-state)
 
 # Introducing the Task Scheduler Object
 
@@ -97,7 +96,7 @@ In addition to those customizations you can make to your task scheduler as you b
 | `disableVM()` and `disableVMByVMId()` | make a particular host ineligible to accept task assignments |
 | `enableVM()` | make a previously-disabled host eligible to accept task assignments again |
 | `setActiveVmGroupAttributeName()` | set the host attribute that Fenzo uses to determine to which group a host belongs |
-| `setActiveVmGroups()` | establish a set of host groups that are active (hosts that belong to groups not in this list will be disabled, and Fenzo will not attempt to assign hosts to them) &mdash; if you do not call this method, or if you pass it a null List, Fenzo will consider all groups to be active |
+| `setActiveVmGroups()` | establish a set of host groups that are active (hosts that belong to groups not in this list will be disabled, and Fenzo will not attempt to assign hosts to them) — if you do not call this method, or if you pass it a null List, Fenzo will consider all groups to be active |
 
 # Scheduling Tasks
 
@@ -171,20 +170,3 @@ The task scheduler maintains a list of resource offers that you have passed it b
 | `expireAllLeases()` | Call this method to instruct the task scheduler to reject all of the unused offers it is currently holding. |
 | `expireAllLeases(hostname)` or `expireAllLeasesByVMId(id)` | Call one of these methods to instruct the task scheduler to reject all of the unused offers it is currently holding that concern resources offered by a particular VM. |
 | `expireLease(offerID)` | Call this method to instruct the task scheduler to reject a particular offer. |
-
-# Discovering the Current System State
-
-Other `TaskScheduler` methods enable you to get insights into the current state of the task scheduler and the set of tasks and hosts it is working within:
-
-| **method** | **description** |
-|------------|-----------------|
-| `getAutoScaleRules()` | Call this method to get a list of the autoscale rules currently in force on the task scheduler. See: [[Autoscaling]] |
-| `getResAllocs()` | Call this method to get the set of resource allocation limitations that apply to each task group that the task scheduler is aware of. See: [[Resource Allocation Limits]] |
-| `getResourceStatus()` | Call this method to get a list of values of all of the resources (such as memory, disk space, and ports) on all of the hosts known to the task scheduler. |
-| `getVmCurrentStates()` | Call this to get the status of all known hosts, such as which tasks are running on them, which new tasks are assigned to them, and what resources are available on them. |
-
-Another `TaskScheduler` method allows you to set a callback that the task scheduler will call whenever it performs an autoscale action: <code>[setAutoscalerCallback()](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/TaskScheduler.html#setAutoscalerCallback-com.netflix.fenzo.functions.Action1-)</code>. The callback you pass to this method receives an indication of what autoscale rule prompted the action and whether the action was to scale up or scale down the autoscale group. See also: [[Autoscaling]].
-
-For more information on these methods and other methods that allow you to get insight into the behavior of Fenzo and the tasks and hosts it manages, see [[Insights]].
-
-*TBD: perhaps this subsection should be omitted in favor of the [[Insights]] chapter.*
