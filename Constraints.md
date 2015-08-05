@@ -53,7 +53,7 @@ When this constraint evaluates a host to see if it is appropriate for a task, it
 
 ## Constraints that Operate on Groups of Tasks
 
-Two built-in constraints operate on sets of &ldquo;co-tasks&rdquo; that you want to assign in a coordinated fashion.
+Two built-in constraints operate on sets of “co-tasks” that you want to assign in a coordinated fashion.
 
 To construct these constraints, you must pass the constructor a function that, when given a single task identifier, will return a Set of the task identifiers of all of the co-tasks of that single task. This function is called the `coTasksGetter` in the constructor parameters list.
 
@@ -72,9 +72,9 @@ This constraint schedules a set of tasks so that they are distributed evenly amo
 
 You decide which host attribute Fenzo will use to categorize hosts into groups when you construct the constraint.
 
-When Fenzo evaluates a host using this constraint, it looks at the current distribution of co-tasks among hosts to see how &ldquo;balanced&rdquo; they are. A distribution is perfectly balanced if every co-task is on a host with a different type (meaning it has a different value for the host attribute you chose when you constructed the Balanced Host Attribute Constraint). A distribution may still be balanced if some co-tasks are on hosts with the same type, if there is no way to distribute the tasks in a way that maintains perfect balance. But this constraint attempts to minimize the difference between the number of co-tasks running on the host type with the *most* co-tasks running on it and the number of co-tasks running on the host type with the *least* co-tasks on it.
+When Fenzo evaluates a host using this constraint, it looks at the current distribution of co-tasks among hosts to see how “balanced” they are. A distribution is perfectly balanced if every co-task is on a host with a different type (meaning it has a different value for the host attribute you chose when you constructed the Balanced Host Attribute Constraint). A distribution may still be balanced if some co-tasks are on hosts with the same type, if there is no way to distribute the tasks in a way that maintains perfect balance. But this constraint attempts to minimize the difference between the number of co-tasks running on the host type with the *most* co-tasks running on it and the number of co-tasks running on the host type with the *least* co-tasks on it.
 
-The following table will help to illustrate this. It illustrates three scenarios, showing the initial distribution of tasks among host types and what that distribution would be if a new task were added to a &ldquo;blue&rdquo; host:
+The following table will help to illustrate this. It illustrates three scenarios, showing the initial distribution of tasks among host types and what that distribution would be if a new task were added to a “blue” host:
 
 <table>
  <thead>
@@ -92,21 +92,21 @@ The following table will help to illustrate this. It illustrates three scenarios
  </tbody>
 </table>
 
-The third scenario requires some explanation. Although the end state after adding another task to a host of the &ldquo;blue&rdquo; type is unbalanced, and although it would be more balanced to add the task to the &ldquo;green&rdquo; group (indeed, this would throw the system back into balance), adding the task to the &ldquo;blue&rdquo; group does not make the system as a whole any *more* unbalanced than it was already. That is to say, the difference between the number of co-tasks on the host with the most such tasks and the number on the host with the least does not change, so the proposed assignment does not further unbalance the system, and so this constraint is not violated.
+The third scenario requires some explanation. Although the end state after adding another task to a host of the “blue” type is unbalanced, and although it would be more balanced to add the task to the “green” group (indeed, this would throw the system back into balance), adding the task to the “blue” group does not make the system as a whole any *more* unbalanced than it was already. That is to say, the difference between the number of co-tasks on the host with the most such tasks and the number on the host with the least does not change, so the proposed assignment does not further unbalance the system, and so this constraint is not violated.
 
 Note, however, that if you convert this constraint into a *soft* constraint, it becomes more intelligent in situations like these. As a soft constraint, the Balanced Host Attribute Constraint weighs how close a host group would be to having the average number of tasks if a new task were assigned to it. The actual fitness calculation is approximately this:
 
 > `avg` = ⌈(total number of tasks assigned to all groups + 1 for the new task)÷(total number of groups)⌉<br />
-> fitness = [(`avg`)&minus;(number of tasks currently assigned to the prospective group)]÷(`avg`)<br />
+> fitness = [(`avg`)−(number of tasks currently assigned to the prospective group)]÷(`avg`)<br />
 > (or 0.0 if the number of tasks currently assigned to the prospective group exceeds `avg`)
 
-In Scenario 3 above, this calculation would result in the following fitness values, with the &ldquo;green&rdquo; group showing the highest fitness for the new task:
+In Scenario 3 above, this calculation would result in the following fitness values, with the “green” group showing the highest fitness for the new task:
 
 | *host group* | *tasks currently assigned* | *fitness* |
 |--------------|----------------------------|-----------|
-| red          | 3 | (3&minus;3)÷3&nbsp;=&nbsp;0.0 |
-| green        | 1 | (3&minus;1)÷3&nbsp;≈&nbsp;0.67 |
-| blue         | 2 | (3&minus;2)÷3&nbsp;≈&nbsp;0.33 |
+| red          | 3 | (3−3)÷3&nbsp;=&nbsp;0.0 |
+| green        | 1 | (3−1)÷3&nbsp;≈&nbsp;0.67 |
+| blue         | 2 | (3−2)÷3&nbsp;≈&nbsp;0.33 |
 |              | avg = ⌈(3+1+2+1)÷3⌉&nbsp;=&nbsp;3 | |
 
 When you construct a balanced host attribute constraint object, you pass the constructor an `expectedValues` parameter that indicates how many distinct values for your specified host attribute you expect there to be among all of the hosts Fenzo will be looking at.  Fenzo cannot intuit this value ahead of time, as it may receive initial resource offers that do not include one or more of the possible values, but it must know how many possible values to expect so that it can perform the balancing correctly.
@@ -123,13 +123,13 @@ If you want your constraint simply to map its hard success/failure to a soft 1.0
 
 # Making the Task Scheduler Aware of Your Constraints
 
-You typically apply a hard constraint on a per-task basis (though see the section on soft constraints, below, for a method of applying a constraint globally).  To apply a constraint to a task, implement the task&#8217;s `TaskRequest` object so that its <code>[getHardConstraints()](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/TaskRequest.html#getHardConstraints--)</code> method includes your constraint in the List it returns. Fenzo will apply each constraint in this list to the hosts it evaluates for the task. If any of these constraints fails, Fenzo will disqualify that host from hosting the task and will move on to evaluating the next host.
+You typically apply a hard constraint on a per-task basis (though see the section on soft constraints, below, for a method of applying a constraint globally).  To apply a constraint to a task, implement the task’s `TaskRequest` object so that its <code>[getHardConstraints()](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/TaskRequest.html#getHardConstraints--)</code> method includes your constraint in the List it returns. Fenzo will apply each constraint in this list to the hosts it evaluates for the task. If any of these constraints fails, Fenzo will disqualify that host from hosting the task and will move on to evaluating the next host.
 
 The task scheduler handles soft constraints differently, as shown in the following section:
 
 ## Making a Constraint Soft
 
-A `ConstraintEvaluator` by default implements a *hard* constraint, that is, one that either is or is not successful, with no middle ground.  However, you may want to include a constraint in a fitness calculation (see [[Scheduling Optimization Plugins]]), in which case you want the evaluation of the constraint expressed as a value on the 0.0&ndash;1.0 fitness scale.
+A `ConstraintEvaluator` by default implements a *hard* constraint, that is, one that either is or is not successful, with no middle ground.  However, you may want to include a constraint in a fitness calculation (see [[Scheduling Optimization Plugins]]), in which case you want the evaluation of the constraint expressed as a value on the 0.0–1.0 fitness scale.
 
 In many cases, this conversion will merely map a constraint failure to 0.0 and a constraint success to 1.0 without any values in-between, but in some cases, such as with the Balanced Host Attribute Constraint described below, when you convert the constraint into a soft constraint this increases its precision considerably.
 
@@ -137,5 +137,5 @@ If your constraint implements an `asSoftConstraint()` method, as [the Balanced H
 
 Once you have converted your constraint into a soft constraint, you have two options for using it:
 
-1. To apply your soft constraint to a *particular* task, implement that task&#8217;s `TaskRequest` object so that its <code>[getSoftConstraints()](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/TaskRequest.html#getSoftConstraints--)</code> method includes your soft constraint in the List it returns. Fenzo will then average the results of all of the soft constraints in this list, along with the results of the task scheduler&#8217;s fitness calculator (see [[Scheduling Optimization Plugins]]), to determine the fitness of a host for the task.
+1. To apply your soft constraint to a *particular* task, implement that task’s `TaskRequest` object so that its <code>[getSoftConstraints()](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/TaskRequest.html#getSoftConstraints--)</code> method includes your soft constraint in the List it returns. Fenzo will then average the results of all of the soft constraints in this list, along with the results of the task scheduler’s fitness calculator (see [[Scheduling Optimization Plugins]]), to determine the fitness of a host for the task.
 2. To apply your soft constraint globally, to *all* tasks, either assign it directly as the fitness calculator for your task scheduler (by passing your soft constraint into the <code>[.withFitnessCalculator()](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/TaskScheduler.Builder.html#withFitnessCalculator-com.netflix.fenzo.VMTaskFitnessCalculator-)</code> builder method) or incorporate it into a more complex fitness calculator of your own devising (see [[Combining Existing Scheduling Optimization Plugins|Scheduling-Optimization-Plugins#combining-existing-scheduling-optimization-plugins]]).
