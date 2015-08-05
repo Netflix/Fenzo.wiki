@@ -102,9 +102,7 @@ In addition to those customizations you can make to your task scheduler as you b
 
 # Scheduling Tasks
 
-There are two ways to instruct Fenzo to schedule tasks... *TBD: why?* *TBD: do you have to choose one or the other, or can you launch some tasks one way and some tasks the other way?*
-
-*Only difference is that in the simple mode no task placement optimizations are being sought and therefore no internal state is maintained. From more recent experience, this is not very interesting. Therefore, we may want to deemphasize the simple mode and only focus on the optimization mode being the way to use it. Maybe add a footnote kind of language to say if optimizations are not required, there is no need to call the taskAssigner and taskUnassigner actions.*
+*TBD: introductory section*
 
 ## Tasks and Offers
 
@@ -128,40 +126,57 @@ The Fenzo scheduler keeps track of all of the resource offers it has been made a
 
 <code>scheduleOnce()</code> returns a <code>[SchedulingResult](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/SchedulingResult)</code> object.  You can use this object to get a map of which tasks were assigned to which virtual machines, and then can use this assignment map to launch the assigned tasks via Mesos. Here is a simplified example of how you might do this:
 
-    /* get the task assignments from the response returned from scheduleOnce() */
+    /*
+     * get the task assignments from the response returned from scheduleOnce():
+     */
     Map<String,VMAssignmentResult> resultMap = schedulingResult.getResultMap();
-    /* loop through each assignment in this map of task assignments */
+    /*
+     * loop through each assignment in this map of task assignments:
+     */
     for(VMAssignmentResult result: resultMap.values()) {
-        /* get the resource offers that have been assigned */
+        /*
+         * get the resource offers that have been assigned:
+         */
         List<VirtualMachineLease> offersUsed = result.getLeasesUsed();
-        /* create a list of tasks to launch, suitable for Mesos */
+        /*
+         * create a list of tasks to launch, suitable for Mesos:
+         */
         List<Protos.TaskInfo> taskInfos = new ArrayList<>();
-        /* convert each task that scheduleOnce() assigned into a
-           Mesos-appropriate TaskInfo object and assign it to this list */
-        for(TaskAssignmentResult t: result.getTasksAssigned())
+        /*
+         * convert each task that scheduleOnce() assigned into a
+         * Mesos-appropriate TaskInfo object and assign it to this list:
+         */
+        for(TaskAssignmentResult t: result.getTasksAssigned()) {
             taskInfos.add(convertToTaskInfo(offersUsed, t.getTaskId()));
-        /* create a list of resource offers, suitable for Mesos */ 
+            /*
+             * don't forget to notify the Fenzo task assigner of each task you assign:
+             */
+            myTaskScheduler.getTaskAssigner().call(t.getRequest(), offersUsed.get(0).hostname());
+        }
+        /*
+         * create a list of resource offers, suitable for Mesos
+         */ 
         List<Protos.OfferID> offerIDs = new ArrayList<>();
-        /* add to this list each resource offer ID that scheduleOnce() assigned a task to */
+        /*
+         * add to this list each resource offer ID that scheduleOnce() assigned a task to
+         */
         for(VirtualMachineLease l: offersUsed)
             offerIDs.add(l.getOffer().getId());
-        /* tell Mesos to launch the tasks that scheduleOnce() assigned */
+        /*
+         * tell Mesos to launch the tasks that scheduleOnce() assigned
+         */
         mesosSchedulerDriver.launchTasks(offerIDs, taskInfos);
     }
 
-*TBD: why do you have to do this? why doesn't scheduleOnce() return values that you can pass into launchTasks() immediately without having to go through all of the above stuff? In other words, why isn't there something like `mesosSchedulerDriver.launchTasks(schedulingResult.getOfferIDs(), schedulingResult.getTaskInfos())` or `schedulingResult.launchTasks(mesosSchedulerDriver)` that takes care of all of the above stuff for you?*
+You can also use the list of task assignment failures that is available through the `SchedulingResult` object to make an additional attempt to launch those tasks on your next scheduling loop.
 
-*Creating the TaskInfo object requires application/framework knowledge that is outside of Fenzo. For example, certain environment variables, the executor to use, command line details, etc. Fenzo only deals with scheduling related parameters of the task, not execution details.*
+### getTaskAssigner() and getTaskUnassigner()
 
-You can also use the list of task assignment failures that is available through the `SchedulingResult` object to make an additional attempt to launch those tasks on your next scheduling loop. *TBD: add more typical uses*
+For each task you assign and launch, you must call your task scheduler’s <code>[getTaskAssigner()](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/TaskScheduler.html#getTaskAssigner--).call()</code> method in order to notify Fenzo that the task has actually been assigned to a host.
 
-## Optimization Mode: getTaskAssigner() and getTaskUnassigner()
+In addition, in your framework’s task completion callback that you supply to Mesos, you must call your task scheduler’s <code>[getTaskUnAssigner()](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/TaskScheduler.html#getTaskUnAssigner--).call()</code> method to notify Fenzo that the task is no longer assigned.
 
-*TBD: I don't understand what this is all about, what it gains you, what features require it, etc.*
-
-*See the note above where I suggested that we drop the "two" modes. There is only one mode, previously referred to as the optimizing mode. The getTaskAssigner() and getTaskUnassigner() must be called for each task being launched and that has terminated.*
-
-*TBD: Mesos notifies the frameworks of task termination by means of a callback; the framework then calls getTaskUnassigner().call() to keep the accounting straight.*
+Some scheduling optimizers need to know not only which tasks are waiting to be scheduled and which hosts have resource offers available, but also which tasks have previously been assigned and are currently running on hosts. These two methods help Fenzo provide this information to these scheduling optimizers.
 
 # Managing Resource Offers
 
@@ -169,6 +184,6 @@ The task scheduler maintains a list of resource offers that you have passed it b
 
 | **method** | **description** |
 |------------|-----------------|
-| `expireAllLeases()` | Call this method to instruct the task scheduler to reject all of the unused offers it is currently holding. |
-| `expireAllLeases(hostname)` or `expireAllLeasesByVMId(id)` | Call one of these methods to instruct the task scheduler to reject all of the unused offers it is currently holding that concern resources offered by a particular VM. |
-| `expireLease(offerID)` | Call this method to instruct the task scheduler to reject a particular offer. |
+| <code>[expireAllLeases()](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/TaskScheduler.html#expireAllLeases--)</code> | Call this method to instruct the task scheduler to reject all of the unused offers it is currently holding. |
+| <code>[expireAllLeases(hostname)](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/TaskScheduler.html#expireAllLeases-java.lang.String-)</code> or <code>[expireAllLeasesByVMId(id)](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/TaskScheduler.html#expireAllLeasesByVMId-java.lang.String-)</code> | Call one of these methods to instruct the task scheduler to reject all of the unused offers it is currently holding that concern resources offered by a particular VM. |
+| <code>[expireLease(offerID)](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/TaskScheduler.html#expireLease-java.lang.String-)</code> | Call this method to instruct the task scheduler to reject a particular offer. |
