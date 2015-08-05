@@ -32,7 +32,7 @@ This is the typical task scheduling loop that you perform with the Fenzo task sc
     1. The task scheduler returns a report on the task assignments.
 1. You check this result for tasks that Fenzo was unable to assign and may need to be reattempted.
 1. You tell Mesos to launch any tasks that Fenzo has successfully assigned to hosts.
-1. You call Fenzo&#8217;s `taskAssigner` for each task that you launch.
+1. You call Fenzo’s `taskAssigner` for each task that you launch.
 1. You return to the beginning and start this process again.
 
 # How to Build a Task Scheduler Object
@@ -41,7 +41,7 @@ When you create a task scheduler object, you do so in a way that customizes it f
 
 ## The Builder Pattern
 
-Fenzo uses the Builder Pattern to govern the creation of a task scheduler. If you have not encountered this pattern before, it may seem unusual. To create your `TaskScheduler` object, instead of calling that object&#8217;s constructor, you call a series of builder methods in this fashion:
+Fenzo uses the Builder Pattern to govern the creation of a task scheduler. If you have not encountered this pattern before, it may seem unusual. To create your `TaskScheduler` object, instead of calling that object’s constructor, you call a series of builder methods in this fashion:
 
     myScheduler = new TaskScheduler.Builder()
                                    .withSomeCustomization()
@@ -112,7 +112,7 @@ There are two ways to instruct Fenzo to schedule tasks... *TBD: why?* *TBD: do y
 
 ### The TaskRequest Object
 
-You describe your task&#8217;s needs by creating an object that implements the <code>[TaskRequest](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/TaskRequest.html)</code> interface. This interface has a variety of methods with which Fenzo can query your task to determine its resource needs, which constraints apply to it (see [[Constraints]]), and to which task group it belongs.
+You describe your task’s needs by creating an object that implements the <code>[TaskRequest](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/TaskRequest.html)</code> interface. This interface has a variety of methods with which Fenzo can query your task to determine its resource needs, which constraints apply to it (see [[Constraints]]), and to which task group it belongs.
 
 When you implement this interface for your task, you give Fenzo the insight into the task that it needs to schedule your task appropriately.
 
@@ -124,7 +124,7 @@ You describe each Mesos resource offer by means of an object that implements the
 
 The <code>[scheduleOnce()](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/TaskScheduler#scheduleOnce-java.util.List-java.util.List-)</code> method accepts a list of those tasks you would like to assign (in the form of `TaskRequest` objects), and a list of new resource offers (in the form of `VirtualMachineLease` objects). It then attempts to assign those tasks to hosts, based on both those new offers it is passed, and any unused and unexpired offers from previous such calls.
 
-The Fenzo scheduler keeps track of all of the resource offers it has been made aware of, so you should never pass this method an offer you have previously passed to it (the method will fail with an `IllegalStateException` if you do). It also concatenates these offers when appropriate. For instance, if one offer says that a host has ports 9020&ndash;9280 available, and a second offer says that a host has ports 8000&ndash;9019 available, Fenzo will understand that the whole 8000&ndash;9280 range is available to a single task.
+The Fenzo scheduler keeps track of all of the resource offers it has been made aware of, so you should never pass this method an offer you have previously passed to it (the method will fail with an `IllegalStateException` if you do). It also concatenates these offers when appropriate. For instance, if one offer says that a host has ports 9020–9280 available, and a second offer says that a host has ports 8000–9019 available, Fenzo will understand that the whole 8000–9280 range is available to a single task.
 
 <code>scheduleOnce()</code> returns a <code>[SchedulingResult](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/SchedulingResult)</code> object.  You can use this object to get a map of which tasks were assigned to which virtual machines, and then can use this assignment map to launch the assigned tasks via Mesos. Here is a simplified example of how you might do this:
 
