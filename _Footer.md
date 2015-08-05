@@ -1,1 +1,1 @@
-[Fenzo](https://github.com/Netflix/Fenzo) • [Fenzo wiki](https://github.com/Netflix/Fenzo/wiki) • [fenzo-core javadocs](http://netflix.github.io/Fenzo/fenzo-core/index.html)
+[Netflix Open Source Software](http://netflix.github.io) • [Fenzo](https://github.com/Netflix/Fenzo) • [Fenzo wiki](https://github.com/Netflix/Fenzo/wiki) • [fenzo-core javadocs](http://netflix.github.io/Fenzo/fenzo-core/index.html) • [fenzo-triggers javadocs](http://netflix.github.io/Fenzo/fenzo-triggers/index.html)
