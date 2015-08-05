@@ -16,13 +16,13 @@ You tell the Fenzo scheduler how best to match hosts to tasks by using schedulin
 
 # Introduction
 
-You incorporate a scheduling optimizer when you build your task scheduler by calling its builder&#8217;s <code>[.withFitnessCalculator()](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/TaskScheduler.Builder.html#withFitnessCalculator-com.netflix.fenzo.VMTaskFitnessCalculator-)</code> method. That method takes a scheduling optimization plugin object, that is, one that implements the <code>[VMTaskFitnessCalculator](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/VMTaskFitnessCalculator.html)</code> interface.
+You incorporate a scheduling optimizer when you build your task scheduler by calling its builder’s <code>[.withFitnessCalculator()](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/TaskScheduler.Builder.html#withFitnessCalculator-com.netflix.fenzo.VMTaskFitnessCalculator-)</code> method. That method takes a scheduling optimization plugin object, that is, one that implements the <code>[VMTaskFitnessCalculator](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/VMTaskFitnessCalculator.html)</code> interface.
 
 *TBD: are "scheduling optimization plugin" and "fitness calculator" and "soft constraint" interchangeable terms? should I be using one or the other consistently?*
 
 # The Built-In Bin Packing Scheduling Optimizers
 
-A [&ldquo;bin packing&rdquo;](https://en.wikipedia.org/wiki/Bin_packing_problem) scheduling optimizer attempts to maximize the resource use on one host before distributing tasks to another host. This reduces the number of hosts required and makes it easier to scale down clusters. There are several bin packing fitness calculator plugins that are already built-in to Fenzo:
+A [“bin packing”](https://en.wikipedia.org/wiki/Bin_packing_problem) scheduling optimizer attempts to maximize the resource use on one host before distributing tasks to another host. This reduces the number of hosts required and makes it easier to scale down clusters. There are several bin packing fitness calculator plugins that are already built-in to Fenzo:
 
 * **CPU Bin Packer:** tries to use as many of the CPUs on one host before assigning tasks to a new host
 * **Memory Bin Packer:** tries to use as much of the memory available on one host before assigning tasks to a new host
