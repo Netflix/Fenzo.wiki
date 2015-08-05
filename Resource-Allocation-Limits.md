@@ -19,7 +19,7 @@ You define resource allocation limit on a per-task-group basis by means of an ob
 | `withMemory()`      | `double`      | Limits the amount of memory the task group can use to the number of MB you pass in to this method. |
 | `withNetworkMbps()` | `double`      | Limits the amount of bandwidth the task group can use to the number of megabits per second you pass in to this method. |
 
-If you do not want to limit the task group&#8217;s use of one or more of these resources, you can simply omit the associated builder method. In this case, the resource allocation limit for the associated resource is `Double.MAX_VALUE` &mdash; that is, it is effectively unlimited.
+If you do not want to limit the task group’s use of one or more of these resources, you can simply omit the associated builder method. In this case, the resource allocation limit for the associated resource is `Double.MAX_VALUE` — that is, it is effectively unlimited.
 
 Create a resource allocation definition object by chaining these methods, like in this example:
 
