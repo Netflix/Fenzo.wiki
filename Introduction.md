@@ -24,13 +24,13 @@ One strategy for choosing a host for a task is the first-fit strategy (picking t
 
 On the other hand, it can be computationally expensive to find optimal assignments for all tasks on a large number of hosts, even if you do not reassign running tasks. 
 
-Fenzo adopts a strategy of scoring hosts for a task placement, with higher scores indicating better &ldquo;fitness.&rdquo; This scoring is performed by a plugin that rates the fitness of a task on a given host. Fenzo includes some built-in plugins that you can use for some common bin packing use cases; these are described in the following section of this page. You can also write your own custom plugins if none of the built-in plugins meet your needs.
+Fenzo adopts a strategy of scoring hosts for a task placement, with higher scores indicating better “fitness.” This scoring is performed by a plugin that rates the fitness of a task on a given host. Fenzo includes some built-in plugins that you can use for some common bin packing use cases; these are described in the following section of this page. You can also write your own custom plugins if none of the built-in plugins meet your needs.
 
-To govern the trade-off between assignment optimization and speed, you provide a function to Fenzo that determines if the fitness of a host is &ldquo;good enough.&rdquo; If that function says that the fitness of a host is good enough, Fenzo will stop its search for a more optimal host. Fitness evaluators return a value between 0.0 and 1.0, with 0.0 indicating that the task doesn&#8217;t fit, and 1.0 indicating that the task fits perfectly. Values between the extremes indicate the relative degree of fitness. 
+To govern the trade-off between assignment optimization and speed, you provide a function to Fenzo that determines if the fitness of a host is “good enough.” If that function says that the fitness of a host is good enough, Fenzo will stop its search for a more optimal host. Fitness evaluators return a value between 0.0 and 1.0, with 0.0 indicating that the task doesn’t fit, and 1.0 indicating that the task fits perfectly. Values between the extremes indicate the relative degree of fitness. 
 
-In this way, Fenzo can evaluate fitness on a subset of the hosts, until one is found with a good enough fitness value. You can dynamically control the speed of task assignment and its trade off with fitness optimization as needed by changing this &ldquo;good enough&rdquo; function.
+In this way, Fenzo can evaluate fitness on a subset of the hosts, until one is found with a good enough fitness value. You can dynamically control the speed of task assignment and its trade off with fitness optimization as needed by changing this “good enough” function.
 
-You may also apply certain *constraints* to tasks, such that a host must meet these constraints before Fenzo will consider assigning the task to that host. Constraints may be &ldquo;hard&rdquo; or &ldquo;soft.&rdquo; Fenzo evaluates the hard constraints first. If a host fails to meet a hard constraint, Fenzo will not consider that host for the task. If that host does meet all hard constraints, Fenzo will then evaluate the soft constraints along with the fitness evaluation plugins: The fitness score for a host is an aggregation of the results of the fitness evaluation plugins and the soft constraints.
+You may also apply certain *constraints* to tasks, such that a host must meet these constraints before Fenzo will consider assigning the task to that host. Constraints may be “hard” or “soft.” Fenzo evaluates the hard constraints first. If a host fails to meet a hard constraint, Fenzo will not consider that host for the task. If that host does meet all hard constraints, Fenzo will then evaluate the soft constraints along with the fitness evaluation plugins: The fitness score for a host is an aggregation of the results of the fitness evaluation plugins and the soft constraints.
 
 ## Scheduler Options
 
@@ -57,7 +57,7 @@ For more information, see [[Resource Allocation Limits]].
 
 You tell the Fenzo scheduler how best to match hosts to tasks by using scheduling optimization plugins. You can write your own, or use those that are part of Fenzo.
 
-A [&ldquo;bin packing&rdquo;](https://en.wikipedia.org/wiki/Bin_packing_problem) scheduling optimizer attempts to maximize the resource use on a host before distributing tasks to another host. This reduces the number of hosts required and makes it easier to scale down clusters. There are several bin packing fitness calculator plugins that are already built-in to Fenzo:
+A [“bin packing”](https://en.wikipedia.org/wiki/Bin_packing_problem) scheduling optimizer attempts to maximize the resource use on a host before distributing tasks to another host. This reduces the number of hosts required and makes it easier to scale down clusters. There are several bin packing fitness calculator plugins that are already built-in to Fenzo:
 
 * **CPU Bin Packer:** tries to use as many of the CPUs on one host before assigning tasks to a new host
 * **Memory Bin Packer:** tries to use as much of the memory available on one host before assigning tasks to a new host
@@ -86,7 +86,7 @@ For more information, see [[Constraints]].
 
 Fenzo regulates autoscaling in two ways:
 
-1. by applying Fenzo&#8217;s resource shortfall evaluator to estimate resource needs based on the current task workload
+1. by applying Fenzo’s resource shortfall evaluator to estimate resource needs based on the current task workload
 2. by applying a set of rules, specific to each autoscaling group, that specify the minimum and maximum number of idle hosts to allow and the cooldown period between autoscaling actions in which other such actions are forbidden
 
 For more information, see [[Autoscaling]].
