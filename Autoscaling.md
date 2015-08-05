@@ -37,7 +37,7 @@ You define an autoscale rule by means of an object that implements the <code>[Au
 | `getCoolDownSecs()`          | `long`      | Return the number of seconds to wait after a scale action is triggered in a group before allowing another scale action to trigger in the same group. |
 | `getMaxIdleHostsToKeep()`    | `int`       | Return the maximum number of hosts in this autoscale group that Fenzo is to keep in idle readiness before it begins to scale down. |
 | `getMinIdleHostsToKeep()`    | `int`       | Return the minimum number of hosts in this autoscale group that Fenzo is to keep in idle readiness before it begins to scale up. |
-| `getRuleName()`              | `String`    | Return the value of the host attribute that defines this autoscale group, the attribute you set when you built your task scheduler by means of its builder&#8217;s `withAutoScaleByAttributeName()` method (see below). This name will be available to your autoscale callback by means of its <code>[AutoScaleAction](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/AutoScaleAction.html)</code>-implementing parameter. |
+| `getRuleName()`              | `String`    | Return the value of the host attribute that defines this autoscale group, the attribute you set when you built your task scheduler by means of its builder’s `withAutoScaleByAttributeName()` method (see below). This name will be available to your autoscale callback by means of its <code>[AutoScaleAction](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/AutoScaleAction.html)</code>-implementing parameter. |
 | `idleMachineTooSmall(lease)` | `boolean`   | This method is passed a <code>[VirtualMachineLease](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/VirtualMachineLease.html)</code> object that describes an unused host. Return `true` if that host has sufficient resources to be considered an idle but potentially-useful host; return `false` if that host will not be sufficient for the tasks assigned to this autoscale group and therefore should not be considered as one of the idle hosts. |
 
 ## Defining Your Autoscale Groups
@@ -53,7 +53,7 @@ You always define your autoscale groups when you build your task scheduler, by m
 
 ## Adding Rules to Your Task Scheduler at Build Time
 
-To build a task scheduler with custom autoscale rules, call its `withAutoScaleRule()` builder method. Pass this method an object that implements the `AutoScaleRule` interface that describes an autoscale rule. The Fenzo autoscaler will apply this rule to the hosts in the group to which it applies. You define which rule applies to which group of hosts by means of the rule&#8217;s `getRuleName()` method, which returns the value of the host attribute you defined with `.withAutoScaleByAttributeName()` for all hosts in the group the rule applies to.
+To build a task scheduler with custom autoscale rules, call its `withAutoScaleRule()` builder method. Pass this method an object that implements the `AutoScaleRule` interface that describes an autoscale rule. The Fenzo autoscaler will apply this rule to the hosts in the group to which it applies. You define which rule applies to which group of hosts by means of the rule’s `getRuleName()` method, which returns the value of the host attribute you defined with `.withAutoScaleByAttributeName()` for all hosts in the group the rule applies to.
 
 You add this method in the builder chain as follows:
 
@@ -77,7 +77,7 @@ The following `TaskScheduler` methods allow you to add or change the autoscale r
 
 # Additional Autoscaler Build-Time Options
 
-You can modify Fenzo&#8217;s autoscaling process with some additional build-time methods:
+You can modify Fenzo’s autoscaling process with some additional build-time methods:
 
     myScheduler = new TaskScheduler.Builder()
                                    .withAutoScaleByAttributeName(someAttributeName)
