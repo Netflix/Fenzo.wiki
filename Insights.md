@@ -120,12 +120,9 @@ This map takes a form something like this:
     { 'host one' : {
         VMResource.CPU : [3,1],
         VMResource.Disk : [40000,40000],
-        VMResource.Fitness : [,],             // TBD ???
         VMResource.Memory : [10006,6100],
         VMResource.Network : [1500,500],
-        VMResource.Ports : [2000,63535],
-        VMResource.ResAllocs : [,],           // TBD ???
-        VMResource.VirtualMachine : [,]       // TBD ???
+        VMResource.Ports : [2000,63535]
       },
       'host two' : {
         ⋮
