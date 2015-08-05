@@ -8,5 +8,5 @@ The Fenzo library can be used by Apache Mesos frameworks; it is not another fram
 
 ## Libraries
 
-- fenzo-core &mdash; The core scheduler library for Apache Mesos frameworks. 
-- fenzo-triggers &mdash; Utility library for setting up triggers based on cron style specification. 
+- fenzo-core — The core scheduler library for Apache Mesos frameworks. 
+- fenzo-triggers — Utility library for setting up triggers based on cron style specification. 
