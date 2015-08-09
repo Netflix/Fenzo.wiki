@@ -42,8 +42,6 @@ When this constraint evaluates a prospective host for a task, if any other task 
 
 Furthermore, this constraint does something no other constraint does: If a task with an exclusive host constraint is assigned to or running on a host, Fenzo will block any other tasks from being assigned to that host.
 
-*TBD: is this a feature that you can build in to your custom constraints, or is it a one-off?*
-
 ### Host Attribute Value Constraint
 This constraint matches a task with a host that has a particular value for a particular host attribute.
 
