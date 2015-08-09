@@ -102,11 +102,11 @@ In addition to those customizations you can make to your task scheduler as you b
 
 # Scheduling Tasks
 
-*TBD: introductory section*
+You schedule tasks by passing a list of tasks and a list of resource offers into your task scheduler (which may also take into account previously-unused resource offers that are still available).
 
 ## Tasks and Offers
 
-*TBD: introductory section*
+Tasks are defined as `TaskRequest` objects, and offers as `VirtualMachineLease` objects. You need to create a set of each of these to pass into your task scheduler so that it can correctly assign tasks to offers. The following subsections show you how to create these objects.
 
 ### The TaskRequest Object
 
@@ -116,13 +116,13 @@ When you implement this interface for your task, you give Fenzo the insight into
 
 ### The VirtualMachineLease Object
 
-You describe each Mesos resource offer by means of an object that implements the <code>[VirtualMachineLease](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/VirtualMachineLease.html)</code> interface.  You can get such an object by passing the `Offer` object that represents that Mesos offer into the <code>[VMLeaseObject](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/VMLeaseObject.html)</code> constructor.
+You describe each Mesos resource offer by means of an object that implements the <code>[VirtualMachineLease](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/VirtualMachineLease.html)</code> interface.  You can get such an object by passing the `Offer` object that represents that Mesos offer (and that you received from Mesos) into the <code>[VMLeaseObject](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/VMLeaseObject.html)</code> constructor.
 
 ## The scheduleOnce Method
 
 The <code>[scheduleOnce()](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/TaskScheduler#scheduleOnce-java.util.List-java.util.List-)</code> method accepts a list of those tasks you would like to assign (in the form of `TaskRequest` objects), and a list of new resource offers (in the form of `VirtualMachineLease` objects). It then attempts to assign those tasks to hosts, based on both those new offers it is passed, and any unused and unexpired offers from previous such calls.
 
-The Fenzo scheduler keeps track of all of the resource offers it has been made aware of, so you should never pass this method an offer you have previously passed to it (the method will fail with an `IllegalStateException` if you do). It also concatenates these offers when appropriate. For instance, if one offer says that a host has ports 9020–9280 available, and a second offer says that a host has ports 8000–9019 available, Fenzo will understand that the whole 8000–9280 range is available to a single task.
+The Fenzo scheduler keeps track of all of the resource offers it has been made aware of, so you should never pass this method an offer that you have previously passed to it (the method will fail with an `IllegalStateException` if you do). It also concatenates these offers when appropriate. For instance, if one offer says that a host has ports 9020–9280 available, and a second offer says that a host has ports 8000–9019 available, Fenzo will understand that the whole 8000–9280 range is available to a single task.
 
 <code>scheduleOnce()</code> returns a <code>[SchedulingResult](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/SchedulingResult)</code> object.  You can use this object to get a map of which tasks were assigned to which virtual machines, and then can use this assignment map to launch the assigned tasks via Mesos. Here is a simplified example of how you might do this:
 
