@@ -94,5 +94,3 @@ For more information, see [[Autoscaling]].
 ## Insights and Troubleshooting
 
 Fenzo includes a variety of methods with which you can get insight into how tasks are being assigned, what resources they are using, what hosts are available and what resources they have, how long the scheduling process is taking, what is causing some tasks to fail to be scheduled, and so forth.  For more information, see [[Insights]].
-
-*TBD: anything we should add about mixing long-running tasks like services/stream processors and short-running tasks, or distinguishing between them, etc.?*
