@@ -125,5 +125,3 @@ As another example, you might write your own version of the built-in CPU/Memory 
             return (cpuFitness*2 + memoryFitness) / 3.0;
         }
     };
-
-*TBD: how to write one from scratch*
