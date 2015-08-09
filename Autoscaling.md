@@ -10,6 +10,7 @@ You can tell Fenzo how, and under what conditions, it should scale the number of
     3. [Adding Rules to Your Task Scheduler at Build Time](#adding-rules-to-your-task-scheduler-at-build-time)
     4. [Adding or Changing Your Autoscale Rules at Run Time](#adding-or-changing-your-autoscale-rules-at-run-time)
 4. [Additional Autoscaler Build-Time Options](#additional-autoscaler-build-time-options)
+5. [The AutoScaler Callback](#the-autoscaler-callback)
 
 # Introduction
 
@@ -30,15 +31,15 @@ You can set the autoscale rules for your task scheduler when you build it (see [
 
 ## Creating an Autoscale Rule
 
-You define an autoscale rule by means of an object that implements the <code>[AutoScaleRule](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/AutoScaleRule.html)</code> interface. This interface consists of the following five methods:
+You define an autoscale rule by means of an object that implements the [`AutoScaleRule`](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/AutoScaleRule.html) interface. This interface consists of the following five methods:
 
 | **method**                   | **returns** | **description** |
 |------------------------------|-------------|-----------------|
 | `getCoolDownSecs()`          | `long`      | Return the number of seconds to wait after a scale action is triggered in a group before allowing another scale action to trigger in the same group. |
 | `getMaxIdleHostsToKeep()`    | `int`       | Return the maximum number of hosts in this autoscale group that Fenzo is to keep in idle readiness before it begins to scale down. |
 | `getMinIdleHostsToKeep()`    | `int`       | Return the minimum number of hosts in this autoscale group that Fenzo is to keep in idle readiness before it begins to scale up. |
-| `getRuleName()`              | `String`    | Return the value of the host attribute that defines this autoscale group, the attribute you set when you built your task scheduler by means of its builder’s `withAutoScaleByAttributeName()` method (see below). This name will be available to your autoscale callback by means of its <code>[AutoScaleAction](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/AutoScaleAction.html)</code>-implementing parameter. |
-| `idleMachineTooSmall(lease)` | `boolean`   | This method is passed a <code>[VirtualMachineLease](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/VirtualMachineLease.html)</code> object that describes an unused host. Return `true` if that host has sufficient resources to be considered an idle but potentially-useful host; return `false` if that host will not be sufficient for the tasks assigned to this autoscale group and therefore should not be considered as one of the idle hosts. |
+| `getRuleName()`              | `String`    | Return the value of the host attribute that defines this autoscale group, the attribute you set when you built your task scheduler by means of its builder’s `withAutoScaleByAttributeName()` method (see below). This name will be available to your autoscale callback by means of its [`AutoScaleAction`](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/AutoScaleAction.html)-implementing parameter. |
+| `idleMachineTooSmall(lease)` | `boolean`   | This method is passed a [`VirtualMachineLease`](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/VirtualMachineLease.html) object that describes an unused host. Return `true` if that host has sufficient resources to be considered an idle but potentially-useful host; return `false` if that host will not be sufficient for the tasks assigned to this autoscale group and therefore should not be considered as one of the idle hosts. |
 
 ## Defining Your Autoscale Groups
 
@@ -82,8 +83,8 @@ You can modify Fenzo’s autoscaling process with some additional build-time met
     myScheduler = new TaskScheduler.Builder()
                                    .withAutoScaleByAttributeName(someAttributeName)
                                    .withAutoScaleDownBalancedByAttributeName(someAttributeName) // optional
-                                   .withAutoScalerMapHostnameAttributeName(TBD)                 // optional
-                                   .withAutoscalerCallback(TBD)
+                                   .withAutoScalerMapHostnameAttributeName(myMappingFunction)   // optional
+                                   .withAutoscalerCallback(myAutoscaleFunction)
                                    ⋮
                                    .build();
 
@@ -93,4 +94,20 @@ The following table explains these methods:
 |------------|-----------------|
 | `.withAutoScaleDownBalancedByAttributeName()` | Call this method to tell the autoscaler to try to maintain a balance of host varieties when it scales down a cluster. Pass the method a host attribute, and the autoscaler will attempt to scale down in such a way as to maintain a similar number of hosts with each value for that attribute. |
 | `.withAutoScalerMapHostnameAttributeName()` | In some circumstances (for instance with Amazon Web Services), the host name is not the correct identifier for the host in the context of an autoscaling action (for instance, in AWS, you need the EC2 instance identifier). If this is the case for your system, you need to implement a function that maps the host name to the identifier for the host in an autoscaling context so that Fenzo can perform autoscaling properly. You provide this function to the task manager by means of this builder method. |
-| `.withAutoScalerCallback()` | *TBD: this method is responsible for doing the scaling; it should probably be described in its own section. The UP action must create/start new VMs; the DOWN action must remove/terminate the VMs given as callback params* |
+| `.withAutoScalerCallback()` | The callback method you pass to this function receives notice that it should perform an autoscale function, either UP or DOWN, and then scales the cluster accordingly. |
+
+# The AutoScaler Callback
+
+Your AutoScaler callback scales the cluster based on directives from the task scheduler. You can register this callback with the task scheduler when you build the task scheduler, by means of the `withAutoScalerCallback()` builder method, or after you have build the task scheduler, by calling its [`setAutoScalerCallback()`](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/TaskScheduler.html#setAutoscalerCallback-com.netflix.fenzo.functions.Action1-) method.
+
+Your AutoScaler callback method takes as its parameter an object that implements the [`AutoScaleAction`](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/AutoScaleAction.html) interface. This object indicates whether your method is to scale the cluster up or down, and contains some additional information that may be helpful to it in either case.
+
+The object that is passed to your AutoScaler callback will be either an [`ScaleUpAction`](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/ScaleUpAction.html) object or a [`ScaleDownObject`](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/ScaleDownAction.html) object, which represent, naturally enough, indications that your callback should scale the cluster up or down, respectively. Your callback can determine which of these objects it has by calling the object&#8217;s [`getType()`](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/AutoScaleAction.html#getType--) method, which returns either [`Up`](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/AutoScaleAction.Type.html#Up) or [`Down`](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/AutoScaleAction.Type.html#Down).
+
+These objects have the following methods that can help your callback routine determine how best to proceed, or can provide you with useful information about how and why your callback is being invoked:
+
+| **action** | **method** | **purpose** |
+|------------|------------|-------------|
+| both       | [`getRuleName()`](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/AutoScaleAction.html#getRuleName--) | get the name of the autoscale rule that triggered this action |
+| `Up`       | [`getScaleUpCount()`](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/ScaleUpAction.html#getScaleUpCount--) | get the number of hosts your callback should add to the cluster in order to scale up appropriately |
+| `Down`     | [`getHosts()`](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/ScaleDownAction.html#getHosts--) | get a Collection of host names representing those hosts your callback should remove from the cluster as it scales down |
