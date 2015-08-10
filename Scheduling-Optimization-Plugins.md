@@ -27,7 +27,7 @@ You should also implement a “good enough” function that regulates how thorou
 
 You submit your “good enough” function by means of the [`.withFitnessGoodEnoughFunction()`](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/TaskScheduler.Builder.html#withFitnessGoodEnoughFunction-com.netflix.fenzo.functions.Func1-) task scheduler builder method.
 
-That function accepts as a parameter the result of your fitness calculator&#8217;s evaluation of a host for a task. That evaluation will always be a number between 0.0 (absolutely unfit) to 1.0 (perfect fit). Your function returns `true` if that evaluation value represents a host that is “good enough” to accept the task (and that therefore the task scheduler should go ahead and assign the task to the host and should stop searching for a better host); it returns `false` if the task scheduler should continue to search for another host.
+That function accepts as a parameter the result of your fitness calculator&#8217;s evaluation of a host for a task. That evaluation will always be a number between 0.0 (absolutely unfit) to 1.0 (perfect fit). Your function returns `true` if that evaluation value represents a host that is “good enough” to accept the task (and that therefore the task scheduler should go ahead and assign the task to the host and should stop searching for a better host); it returns `false` if the task scheduler should continue to search for a better host.
 
 If your function returns `false` for *every* host, the task scheduler will nonetheless try to schedule the task on a host that reported the highest fitness score. That is, it will revert to the default behavior of evaluating all of the hosts and choosing the best fit among all of them.
 
@@ -47,25 +47,31 @@ These scheduling optimizers are available to you as attributes of the <code>[Bin
 
 ## CPU Bin Packer — `cpuBinPacker`
 
-The CPU bin packer returns a value indicating how close a particular host would be to utilizing its full CPU capacity if a particular task were assigned to the host.  The exact calculation is:
+The CPU bin packer returns a value indicating how close a particular host would be to utilizing its full CPU capacity if a particular task were assigned to the host.  The exact calculation for `cpuFitness` is:
 
-> cpuFitness = (number of CPUs already in use or assigned to tasks on the host + number of CPUs that would be used by the proposed task) ÷ (total number of CPUs on the host)
+> (number of CPUs already in use or assigned to tasks on the host  
+\+ number of CPUs that would be used by the proposed task)  
+÷ (total number of CPUs on the host)
 
 If a proposed task will use all of the remaining CPUs on a host, this returns 1.0, indicating that by CPU bin packing standards, the host is a perfect fit for the task. If not, it returns some positive number less than 1.0 indicating how well this task promotes a CPU bin packing strategy.
 
 ## Memory Bin Packer — `memoryBinPacker`
 
-The memory bin packer returns a value indicating how close a particular host would be to utilizing its full memory capacity if a particular task were assigned to the host.  The exact calculation is:
+The memory bin packer returns a value indicating how close a particular host would be to utilizing its full memory capacity if a particular task were assigned to the host.  The exact calculation for `memoryFitness` is:
 
-> memoryFitness = (amount of memory already in use or assigned to tasks on the host + amount of memory that would be used by the proposed task) ÷ (total amount of memory on the host)
+> (amount of memory already in use or assigned to tasks on the host  
+\+ amount of memory that would be used by the proposed task)  
+÷ (total amount of memory on the host)
 
 If a proposed task will use all of the remaining memory on a host, this returns 1.0, indicating that by memory bin packing standards, the host is a perfect fit for the task. If not, it returns some positive number less than 1.0 indicating how well this task promotes a memory bin packing strategy.
 
 ## Network Bin Packer — `networkBinPacker`
 
-The network bin packer returns a value indicating how close a particular host would be to utilizing its full bandwidth capacity if a particular task were assigned to the host.  The exact calculation is:
+The network bin packer returns a value indicating how close a particular host would be to utilizing its full bandwidth capacity if a particular task were assigned to the host.  The exact calculation for `networkFitness` is:
 
-> networkFitness = (amount of bandwidth already in use or assigned to tasks on the host + amount of bandwidth that would be used by the proposed task) ÷ (total amount of bandwidth available to the host)
+> (amount of bandwidth already in use or assigned to tasks on the host  
+\+ amount of bandwidth that would be used by the proposed task)  
+÷ (total amount of bandwidth available to the host)
 
 If a proposed task will use all of the remaining bandwidth available to a host, this returns 1.0, indicating that by network bin packing standards, the host is a perfect fit for the task. If not, it returns some positive number less than 1.0 indicating how well this task promotes a network bin packing strategy.
 
