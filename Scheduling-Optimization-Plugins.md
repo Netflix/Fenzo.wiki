@@ -3,7 +3,7 @@ You tell the Fenzo scheduler how best to match hosts to tasks by using schedulin
 **Contents:**
 
 1. [Introduction](#introduction)
-    1. [The Fitness &ldquo;Good Enough&rdquo; Function](#the-fitness-good-enough-function)
+    1. [The Fitness “Good Enough” Function](#the-fitness-good-enough-function)
 2. [The Built-In Bin Packing Scheduling Optimizers](#the-built-in-bin-packing-scheduling-optimizers)
     1. [CPU Bin Packer — `cpuBinPacker`](cpu-bin-packer--cpubinpacker)
     2. [Memory Bin Packer — `memoryBinPacker`](#memory-bin-packer--memorybinpacker)
@@ -21,17 +21,17 @@ You incorporate a scheduling optimizer when you build your task scheduler by cal
 
 *TBD: are "scheduling optimization plugin" and "fitness calculator" and "soft constraint" interchangeable terms? should I be using one or the other consistently?*
 
-## The Fitness &ldquo;Good Enough&rdquo; Function
+## The Fitness “Good Enough” Function
 
-You should also implement a &ldquo;good enough&rdquo; function that regulates how thoroughly the task manager should search the set of hosts on offer for one that is fit for a particular task. The default &ldquo;good enough&rdquo; function will always search the complete list of hosts and pick the one with the highest fitness score. But this may be time consuming, and by writing a &ldquo;good enough&rdquo; function that adjusts its search thoroughness, you can make the system more responsive as the number of hosts and number of tasks increases.
+You should also implement a “good enough” function that regulates how thoroughly the task manager should search the set of hosts on offer for one that is fit for a particular task. The default “good enough” function will always search the complete list of hosts and pick the one with the highest fitness score. But this may be time consuming, and by writing a “good enough” function that adjusts its search thoroughness, you can make the system more responsive as the number of hosts and number of tasks increases.
 
-You submit your &ldquo;good enough&rdquo; function by means of the [`.withFitnessGoodEnoughFunction()`](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/TaskScheduler.Builder.html#withFitnessGoodEnoughFunction-com.netflix.fenzo.functions.Func1-) task scheduler builder method.
+You submit your “good enough” function by means of the [`.withFitnessGoodEnoughFunction()`](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/TaskScheduler.Builder.html#withFitnessGoodEnoughFunction-com.netflix.fenzo.functions.Func1-) task scheduler builder method.
 
-That function accepts as a parameter the result of your fitness calculator&#8217;s evaluation of a host for a task. That evaluation will always be a number between 0.0 (absolutely unfit) to 1.0 (perfect fit). Your function returns `true` if that evaluation value represents a host that is &ldquo;good enough&rdquo; to accept the task (and that therefore the task scheduler should go ahead and assign the task to the host and should stop searching for a better host); it returns `false` if the task scheduler should continue to search for another host.
+That function accepts as a parameter the result of your fitness calculator&#8217;s evaluation of a host for a task. That evaluation will always be a number between 0.0 (absolutely unfit) to 1.0 (perfect fit). Your function returns `true` if that evaluation value represents a host that is “good enough” to accept the task (and that therefore the task scheduler should go ahead and assign the task to the host and should stop searching for a better host); it returns `false` if the task scheduler should continue to search for another host.
 
-*TBD: if your function returns `false` for every host, does the task scheduler not schedule the task at all, or does it schedule the task on the host that had the highest fitness value?*
+If your function returns `false` for *every* host, the task scheduler will nonetheless try to schedule the task on a host that reported the highest fitness score. That is, it will revert to the default behavior of evaluating all of the hosts and choosing the best fit among all of them.
 
-You may want to write this function so that it is sensitive to the amount of time the task scheduler is taking to complete its scheduling allocations, and so that it adjusts the value it considers &ldquo;good enough&rdquo; accordingly (see [[How to learn how long the scheduling process is taking|Insights#how-to-learn-how-long-the-scheduling-process-is-taking]]).
+You may want to write your function so that it is sensitive to the amount of time the task scheduler is taking to complete its scheduling allocations, and so that it adjusts the value it considers “good enough” accordingly (see [[How to learn how long the scheduling process is taking|Insights#how-to-learn-how-long-the-scheduling-process-is-taking]]).
 
 # The Built-In Bin Packing Scheduling Optimizers
 
