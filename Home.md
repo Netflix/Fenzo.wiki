@@ -1,4 +1,4 @@
-Fenzo is a generic task scheduler Java library for Apache Mesos frameworks that allows you to optimize the scheduling of tasks by using plugins that implement a variety of optimization strategies.
+Fenzo is a generic task scheduler Java library for Apache Mesos frameworks that allows you to optimize the scheduling of tasks by using plugins that implement a variety of optimization strategies, and that facilitates cluster autoscaling with a built-in shortfall evaluator and with autoscaling rules you define.
 
 Apache Mesos frameworks match and assign host resources to pending tasks. Fenzo presents a plugin-based, generic Java library that facilitates scheduling resources to tasks by using a variety of possible scheduling objectives, such as bin packing, balancing across resource abstractions (such as AWS availability zones or data center racks), and resource affinity.
 
