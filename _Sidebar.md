@@ -4,7 +4,7 @@
 3. [[Getting Started]]
 4. [[Building Your Scheduler]]
 5. [[Scheduling Tasks]]
-6. [[Scheduling Optimization Plugins]]
+6. [[Fitness Calculators]]
 7. [[Constraints]]
 8. [[Autoscaling]]
 9. [[Resource Allocation Limits]]
