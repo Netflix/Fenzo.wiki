@@ -17,7 +17,7 @@ You schedule tasks by passing a list of tasks and a list of resource offers into
 This is the typical task scheduling loop that you perform with the Fenzo task scheduler:
 
 1. You get the latest resource offers from Mesos.
-1. You get the list of tasks you want to assign.
+1. You create the list of tasks you want to assign.
 1. You call the Fenzo task scheduler to assign tasks to hosts.
     1. The task scheduler rejects any old, unused offers that have expired.
     1. The task scheduler combines new and old offers to determine total resource availability.
