@@ -1,25 +1,23 @@
-You tell the Fenzo scheduler how best to match hosts to tasks by using scheduling optimization plugins. You can write your own, or use those that are part of Fenzo.
+One way you tell the Fenzo scheduler how best to match hosts to tasks is by using fitness calculators. You can write your own, or use those that are part of Fenzo.
 
 **Contents:**
 
 1. [Introduction](#introduction)
     1. [The Fitness “Good Enough” Function](#the-fitness-good-enough-function)
-2. [The Built-In Bin Packing Scheduling Optimizers](#the-built-in-bin-packing-scheduling-optimizers)
+2. [The Built-In Bin Packing fitness calculators](#the-built-in-bin-packing-fitness-calculators)
     1. [CPU Bin Packer — `cpuBinPacker`](cpu-bin-packer--cpubinpacker)
     2. [Memory Bin Packer — `memoryBinPacker`](#memory-bin-packer--memorybinpacker)
     3. [Network Bin Packer — `networkBinPacker`](#network-bin-packer--networkbinpacker)
     4. [CPU/Memory Bin Packer — `cpuMemBinPacker`](#cpumemory-bin-packer--cpumembinpacker)
     5. [CPU/Memory/Network Bin Packer — `cpuMemNetworkBinPacker`](#cpumemorynetwork-bin-packer--cpumemnetworkbinpacker)
-    6. [Using Constraints as Scheduling Optimizers](#using-constraints-as-scheduling-optimizers)
-3. [Building Your Own Scheduling Optimization Plugin](#building-your-own-scheduling-optimization-plugin)
+    6. [Using Constraints as Fitness Calculators](#using-constraints-as-fitness-calculators)
+3. [Building Your Own Fitness Calculator Plugin](#building-your-own-fitness-calculator-plugin)
     1. [Implementing the `VMTaskFitnessCalculator` Interface](#implementing-the-vmtaskfitnesscalculator-interface)
-    2. [Combining Existing Scheduling Optimization Plugins](#combining-existing-scheduling-optimization-plugins)
+    2. [Combining Existing Fitness Calculator Plugins](#combining-existing-fitness-calculator-plugins)
 
 # Introduction
 
-You incorporate a scheduling optimizer when you build your task scheduler by calling its builder’s [`.withFitnessCalculator()`](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/TaskScheduler.Builder.html#withFitnessCalculator-com.netflix.fenzo.VMTaskFitnessCalculator-) method. That method takes a scheduling optimization plugin object, that is, one that implements the <code>[VMTaskFitnessCalculator](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/VMTaskFitnessCalculator.html)</code> interface.
-
-*TBD: are "scheduling optimization plugin" and "fitness calculator" and "soft constraint" interchangeable terms? should I be using one or the other consistently?*
+You incorporate a fitness calculator when you build your task scheduler by calling its builder’s [`.withFitnessCalculator()`](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/TaskScheduler.Builder.html#withFitnessCalculator-com.netflix.fenzo.VMTaskFitnessCalculator-) method. That method takes a fitness calculator plugin object, that is, one that implements the <code>[VMTaskFitnessCalculator](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/VMTaskFitnessCalculator.html)</code> interface.
 
 ## The Fitness “Good Enough” Function
 
@@ -33,9 +31,9 @@ If your function returns `false` for *every* host, the task scheduler will nonet
 
 You may want to write your function so that it is sensitive to the amount of time the task scheduler is taking to complete its scheduling allocations, and so that it adjusts the value it considers “good enough” accordingly (see [[How to learn how long the scheduling process is taking|Insights#how-to-learn-how-long-the-scheduling-process-is-taking]]).
 
-# The Built-In Bin Packing Scheduling Optimizers
+# The Built-In Bin Packing Fitness Calculators
 
-A [“bin packing”](https://en.wikipedia.org/wiki/Bin_packing_problem) scheduling optimizer attempts to maximize the resource use on one host before distributing tasks to another host. This reduces the number of hosts required and makes it easier to scale down clusters. There are several bin packing fitness calculator plugins that are already built-in to Fenzo:
+A [“bin packing”](https://en.wikipedia.org/wiki/Bin_packing_problem) fitness calculator attempts to maximize the resource use on one host before distributing tasks to another host. This reduces the number of hosts required and makes it easier to scale down clusters. There are several bin packing fitness calculator plugins that are already built-in to Fenzo:
 
 * **CPU Bin Packer:** tries to use as many of the CPUs on one host before assigning tasks to a new host
 * **Memory Bin Packer:** tries to use as much of the memory available on one host before assigning tasks to a new host
@@ -43,7 +41,7 @@ A [“bin packing”](https://en.wikipedia.org/wiki/Bin_packing_problem) schedul
 * **CPU/Memory Bin Packer:** combines the Memory and CPU strategies listed above
 * **CPU/Memory/Network Bin Packer:** combines the Memory, CPU, and Network strategies listed above
 
-These scheduling optimizers are available to you as attributes of the <code>[BinPackingFitnessCalculators](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/plugins/BinPackingFitnessCalculators.html)</code> class.
+These fitness calculators are available to you as attributes of the <code>[BinPackingFitnessCalculators](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/plugins/BinPackingFitnessCalculators.html)</code> class.
 
 ## CPU Bin Packer — `cpuBinPacker`
 
@@ -87,13 +85,13 @@ The CPU/memory/network bin packer combines the results from the CPU, memory, and
 
 > cpuMemoryNetworkFitness = (cpuFitness + memoryFitness + networkFitness) / 3.0
 
-## Using Constraints as Scheduling Optimizers
+## Using Constraints as Fitness Calculators
 
-You can also use a Constraint as though it were a scheduling optimizer by converting it into an object that implements the `VMTaskFitnessCalculator` interface. See [[Making a Constraint Soft|Constraints#making-a-constraint-soft]] on the [[Constraints]] page for detailed instructions on how to do this.
+You can also use a Constraint as though it were a fitness calculator by converting it into an object that implements the `VMTaskFitnessCalculator` interface. See [[Making a Constraint Soft|Constraints#making-a-constraint-soft]] on the [[Constraints]] page for detailed instructions on how to do this.
 
-# Building Your Own Scheduling Optimization Plugin
+# Building Your Own Fitness Calculator Plugin
 
-You can build your own scheduling optimization plugin either by combining existing ones or by implementing your own fitness calculation.  In either case, you do so by means of an object that implements the `VMTaskFitnessCalculator` interface.
+You can build your own fitness calculator plugin either by combining existing ones or by implementing your own fitness calculation.  In either case, you do so by means of an object that implements the `VMTaskFitnessCalculator` interface.
 
 ## Implementing the `VMTaskFitnessCalculator` Interface
 
@@ -111,7 +109,7 @@ The `calculateFitness()` method takes the following parameters:
 | `targetVM`         | the host to evaluate for fitness with the task |
 | `taskTrackerState` | an object that contains information about all tasks that are currently running or that have already been assigned by the task scheduler |
 
-## Combining Existing Scheduling Optimization Plugins
+## Combining Existing Fitness Calculator Plugins
 
 The easiest way to create a fitness calculator is to combine existing ones. Here is an example of how you might do this:
 
