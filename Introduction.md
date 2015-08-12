@@ -55,9 +55,9 @@ For more information, see [[Resource Allocation Limits]].
 
 ### Fitness Evaluation
 
-You tell the Fenzo scheduler how best to match hosts to tasks by using scheduling optimization plugins. You can write your own, or use those that are part of Fenzo.
+You tell the Fenzo scheduler how best to match hosts to tasks by using scheduling optimization plugins: *fitness calculators* and *constraints*. You can write your own, or use those that are part of Fenzo.
 
-A [“bin packing”](https://en.wikipedia.org/wiki/Bin_packing_problem) scheduling optimizer attempts to maximize the resource use on a host before distributing tasks to another host. This reduces the number of hosts required and makes it easier to scale down clusters. There are several bin packing fitness calculator plugins that are already built-in to Fenzo:
+A [“bin packing”](https://en.wikipedia.org/wiki/Bin_packing_problem) fitness calculator attempts to maximize the resource use on a host before distributing tasks to another host. This reduces the number of hosts required and makes it easier to scale down clusters. There are several bin packing fitness calculator plugins that are already built-in to Fenzo:
 
 * **CPU Bin Packer:** tries to use as many of the CPUs on one host before assigning tasks to a new host
 * **Memory Bin Packer:** tries to use as much of the memory available on one host before assigning tasks to a new host
@@ -65,7 +65,7 @@ A [“bin packing”](https://en.wikipedia.org/wiki/Bin_packing_problem) schedul
 * **CPU/Memory Bin Packer:** combines the Memory and CPU strategies listed above
 * **CPU/Memory/Network Bin Packer:** combines the Memory, CPU, and Network strategies listed above
 
-For more information, see [[Scheduling Optimization Plugins]].
+For more information, see [[Fitness Calculators]].
 
 Another way to match hosts to tasks is by means of host constraints. For example, your task may demand that it is the only task to be running on the host, or that it run on a host of a particular type, or that a certain set of tasks each runs in a different zone or on a different host.
 
