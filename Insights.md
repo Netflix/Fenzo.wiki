@@ -42,11 +42,7 @@ When you call your task scheduler’s <code>[scheduleOnce()](http://netflix.gith
 
 If the reason the task could not be scheduled is that a Constraint was not satisfied (see [[Constraints]]), you can learn more about the reason for this failure by calling <code>[TaskAssignmentResult.getConstraintFailure()](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/TaskAssignmentResult.html#getConstraintFailure--)</code> which returns a <code>[ConstraintFailure](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/ConstraintFailure.html)</code> object. That object has <code>[getName()](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/ConstraintFailure.html#getName--)</code>, <code>[getReason()](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/ConstraintFailure.html#getReason--)</code>, and <code>[toString()](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/ConstraintFailure.html#toString--)</code> methods that you can call to get further insight into which constraint failed and why.
 
-If, on the other hand, the reason the task could not be scheduled is that there were insufficient resources on the host, you can learn more about the reasons for this failure by calling <code>[TaskAssignmentResult.getFailures()](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/TaskAssignmentResult.html#getFailures--)</code> which returns a List of <code>[AssignmentFailure](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/AssignmentFailure.html)</code> objects, one for each resource that was insufficient. You can query these objects to determine which resource it concerns, how much the task requested, how much the host has available, and how much was already in use on the host (the <code>[toString()](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/AssignmentFailure.html#toString--)</code> method is an easy way to get a quick overview of this information).
-
-*TBD: methods of `ConstraintEvaluator.result` can be used to determine if a constraint failed and if so why. `ConstraintEvaluator.evaluate()` returns this, but I'm not sure how available that method is to people as a debugging tool...*
-
-*TBD: what if a task couldn't be assigned because of resource allocation limitations?*
+If, on the other hand, the reason the task could not be scheduled is that there were insufficient resources on the host or that the task would cause the task group to exceed its resource allocation limits, you can learn more about the reasons for this failure by calling <code>[TaskAssignmentResult.getFailures()](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/TaskAssignmentResult.html#getFailures--)</code> which returns a List of <code>[AssignmentFailure](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/AssignmentFailure.html)</code> objects, one for each resource that was insufficient. You can query these objects to determine which resource it concerns, how much the task requested, how much the host has available, and how much was already in use on the host (the <code>[toString()](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/AssignmentFailure.html#toString--)</code> method is an easy way to get a quick overview of this information).
 
 # How to Learn About Rejected Resource Offers
 
@@ -72,7 +68,9 @@ To get a list of all of the resource allocation limits in effect throughout the 
 
 # How to Learn When a Task Group Hits its Resource Allocation Limits
 
-*TBD*
+If a task group hits its resource allocation limits, such that an attempt to assign a new task in that group fails because that task would exceed the limits, this is reported in the `TaskAssignmentResult` for that task. Call <code>[TaskAssignmentResult.getFailures()](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/TaskAssignmentResult.html#getFailures--)</code> which returns a List of <code>[AssignmentFailure](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/AssignmentFailure.html)</code> objects to discover this failure.
+
+If the Fenzo task scheduler fails to assign a task from a particular task group because that task would cause the group to exceed its resource allocation limits, the task scheduler will not attempt to assign any other tasks from that group during that scheduling trial. This means that you will not receive multiple failure indications in the `TaskAssignmentResult` even though there may be multiple tasks in the same group that the task scheduler failed to assign for this reason.
 
 # How to Learn Which Task Group Contains a Particular Task
 
