@@ -42,7 +42,7 @@ You have two options too make your defined resource allocation limits active so 
 
 ## Adding Resource Allocation Limits to Your Task Scheduler at Build Time
 
-To build a task scheduler with a set of resource allocation limits predefined, call its `withInitialResAllocs()` builder method. *TBD: why do you need to pass a `String`:`ResAlloc` Map if the ResAlloc object already contains a reference to the task group name?*
+To build a task scheduler with a set of resource allocation limits predefined, call its `withInitialResAllocs()` builder method.
 
 You add this method in the builder chain for your task scheduler as in the following example:
 
