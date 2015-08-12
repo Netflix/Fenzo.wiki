@@ -50,7 +50,7 @@ The <code>[scheduleOnce()](http://netflix.github.io/Fenzo/fenzo-core/com/netflix
 
 The Fenzo scheduler keeps track of all of the resource offers it has been made aware of, so you should never pass this method an offer that you have previously passed to it (the method will fail with an `IllegalStateException` if you do). It also concatenates these offers when appropriate. For instance, if one offer says that a host has ports 9020–9280 available, and a second offer says that a host has ports 8000–9019 available, Fenzo will understand that the whole 8000–9280 range is available to a single task.
 
-<code>scheduleOnce()</code> returns a <code>[SchedulingResult](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/SchedulingResult)</code> object.  You can use this object to get a map of which tasks were assigned to which virtual machines, and then can use this assignment map to launch the assigned tasks via Mesos. Here is a simplified example of how you might do this:
+<code>scheduleOnce()</code> returns a <code>[SchedulingResult](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/SchedulingResult)</code> object.  You can use this object to get a map of which tasks were assigned to which virtual machines, and then can use this assignment map to launch the assigned tasks via Mesos. Here is a simplified example of how you might do this (for a more complete example, see [the sample framework](https://github.com/Netflix/Fenzo/blob/master/fenzo-core/src/main/java/com/netflix/fenzo/samples/SampleFramework.java)):
 
     /*
      * get the task assignments from the response returned from scheduleOnce():
