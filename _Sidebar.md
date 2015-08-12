@@ -8,4 +8,3 @@
 7. [[Autoscaling]]
 8. [[Resource Allocation Limits]]
 9. [[Insights]]
-10. [[Advanced Topics and Best Practices]]
