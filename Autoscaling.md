@@ -23,7 +23,7 @@ Fenzo regulates autoscaling in two ways:
 
 It is difficult to anticipate a resource shortfall so that you can ensure there will be enough hosts up and running to be able to accept all of the incoming tasks. Fenzo implements a shortfall evaluator that autoscales a cluster up to respond to new tasks.
 
-You may optionally disable shortfall evaluation by using the `.disableShortfallEvaluation()` builder method when you build your task scheduler (see [[Building Your Scheduler]]). If you do not disable it, it will operate independently from your custom autoscale rules and may initiate autoscale-up actions even within the cooldown period of those rules.
+You may optionally disable shortfall evaluation by using the [`.disableShortfallEvaluation()`](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/TaskScheduler.Builder.html#disableShortfallEvaluation--) builder method when you build your task scheduler (see [[Building Your Scheduler]]). If you do not disable it, it will operate independently from your custom autoscale rules and may initiate autoscale-up actions even within the cooldown period of those rules.
 
 # Custom Autoscale Rules
 
@@ -35,11 +35,11 @@ You define an autoscale rule by means of an object that implements the [`AutoSca
 
 | **method**                   | **returns** | **description** |
 |------------------------------|-------------|-----------------|
-| `getCoolDownSecs()`          | `long`      | Return the number of seconds to wait after a scale action is triggered in a group before allowing another scale action to trigger in the same group. |
-| `getMaxIdleHostsToKeep()`    | `int`       | Return the maximum number of hosts in this autoscale group that Fenzo is to keep in idle readiness before it begins to scale down. |
-| `getMinIdleHostsToKeep()`    | `int`       | Return the minimum number of hosts in this autoscale group that Fenzo is to keep in idle readiness before it begins to scale up. |
-| `getRuleName()`              | `String`    | Return the value of the host attribute that defines this autoscale group, the attribute you set when you built your task scheduler by means of its builder’s `withAutoScaleByAttributeName()` method (see below). This name will be available to your autoscale callback by means of its [`AutoScaleAction`](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/AutoScaleAction.html)-implementing parameter. |
-| `idleMachineTooSmall(lease)` | `boolean`   | This method is passed a [`VirtualMachineLease`](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/VirtualMachineLease.html) object that describes an unused host. Return `true` if that host has sufficient resources to be considered an idle but potentially-useful host; return `false` if that host will not be sufficient for the tasks assigned to this autoscale group and therefore should not be considered as one of the idle hosts. |
+| [`getCoolDownSecs()`](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/AutoScaleRule.html#getCoolDownSecs--) | `long`      | Return the number of seconds to wait after a scale action is triggered in a group before allowing another scale action to trigger in the same group. |
+| [`getMaxIdleHostsToKeep()`](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/AutoScaleRule.html#getMaxIdleHostsToKeep--) | `int`       | Return the maximum number of hosts in this autoscale group that Fenzo is to keep in idle readiness before it begins to scale down. |
+| [`getMinIdleHostsToKeep()`](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/AutoScaleRule.html#getMinIdleHostsToKeep--) | `int`       | Return the minimum number of hosts in this autoscale group that Fenzo is to keep in idle readiness before it begins to scale up. |
+| [`getRuleName()`](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/AutoScaleRule.html#getRuleName--) | `String`    | Return the value of the host attribute that defines this autoscale group, the attribute you set when you built your task scheduler by means of its builder’s `withAutoScaleByAttributeName()` method (see below). This name will be available to your autoscale callback by means of its [`AutoScaleAction`](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/AutoScaleAction.html)-implementing parameter. |
+| [`idleMachineTooSmall(lease)`](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/AutoScaleRule.html#idleMachineTooSmall-com.netflix.fenzo.VirtualMachineLease-) | `boolean`   | This method is passed a [`VirtualMachineLease`](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/VirtualMachineLease.html) object that describes an unused host. Return `true` if that host has sufficient resources to be considered an idle but potentially-useful host; return `false` if that host will not be sufficient for the tasks assigned to this autoscale group and therefore should not be considered as one of the idle hosts. |
 
 ## Defining Your Autoscale Groups
 
