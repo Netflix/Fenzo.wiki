@@ -42,7 +42,7 @@ When you implement this interface for your task, you give Fenzo the insight into
 
 ### The VirtualMachineLease Object
 
-You describe each Mesos resource offer by means of an object that implements the <code>[VirtualMachineLease](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/VirtualMachineLease.html)</code> interface.  You can get such an object by passing the `Offer` object that represents that Mesos offer (and that you received from Mesos) into the <code>[VMLeaseObject](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/VMLeaseObject.html)</code> constructor.
+You describe each Mesos resource offer by means of an object that implements the <code>[VirtualMachineLease](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/VirtualMachineLease.html)</code> interface.  You can get such an object by passing the `Offer` object that represents that Mesos offer (and that you received from Mesos) into the <code>[VMLeaseObject](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/plugins/VMLeaseObject.html)</code> constructor.
 
 ## The scheduleOnce Method
 
