@@ -119,6 +119,6 @@ But you may also force certain of these offers (or all of them) to expire by cal
 
 | **method** | **description** |
 |------------|-----------------|
-| <code>[expireAllLeases()](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/TaskScheduler.html#expireAllLeases--)</code> | Call this method to instruct the task scheduler to reject all of the unused offers it is currently holding. |
+| <code>[expireAllLeases()](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/TaskScheduler.html#expireAllLeases--)</code> | Call this method to instruct the task scheduler to reject all of the unused offers it is currently holding. This is useful to call, for example, when you get a notification from Mesos driver that a connection to Mesos master has been established, or reestablished. |
 | <code>[expireAllLeases(hostname)](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/TaskScheduler.html#expireAllLeases-java.lang.String-)</code> or <code>[expireAllLeasesByVMId(id)](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/TaskScheduler.html#expireAllLeasesByVMId-java.lang.String-)</code> | Call one of these methods to instruct the task scheduler to reject all of the unused offers it is currently holding that concern resources offered by a particular VM. |
 | <code>[expireLease(offerID)](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/TaskScheduler.html#expireLease-java.lang.String-)</code> | Call this method to instruct the task scheduler to reject a particular offer. |
