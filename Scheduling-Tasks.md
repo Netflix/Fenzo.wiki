@@ -99,9 +99,9 @@ You can also use the list of task assignment failures that is available through 
 
 ### getTaskAssigner() and getTaskUnassigner()
 
-For each task you assign and launch, you must call your task scheduler’s <code>[getTaskAssigner()](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/TaskScheduler.html#getTaskAssigner--).call()</code> method in order to notify Fenzo that the task has actually been assigned to a host.
+For each task you assign and launch, you must call your task scheduler’s <code>[getTaskAssigner()](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/TaskScheduler.html#getTaskAssigner--).call()</code> method in order to notify Fenzo that the task has actually been assigned to a host. Pass two arguments to this call method: the <code>TaskRequest</code> object for the task assigned and the <code>hostname</code>.
 
-In addition, in your framework’s task completion callback that you supply to Mesos, you must call your task scheduler’s <code>[getTaskUnAssigner()](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/TaskScheduler.html#getTaskUnAssigner--).call()</code> method to notify Fenzo that the task is no longer assigned.
+In addition, in your framework’s task completion callback that you supply to Mesos, you must call your task scheduler’s <code>[getTaskUnAssigner()](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/TaskScheduler.html#getTaskUnAssigner--).call()</code> method to notify Fenzo that the task is no longer assigned. Pass two String arguments to this call method: the <code>taskId</code> and the <code>hostname</code>.
 
 Some scheduling optimizers need to know not only which tasks are waiting to be scheduled and which hosts have resource offers available, but also which tasks have previously been assigned and are currently running on hosts. These two methods help Fenzo provide this information to these scheduling optimizers.
 
