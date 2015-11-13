@@ -101,7 +101,11 @@ You can also use the list of task assignment failures that is available through 
 
 For each task you assign and launch, you must call your task scheduler’s <code>[getTaskAssigner()](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/TaskScheduler.html#getTaskAssigner--).call()</code> method in order to notify Fenzo that the task has actually been assigned to a host. Pass two arguments to this call method: the <code>TaskRequest</code> object for the task assigned and the <code>hostname</code>.
 
+Note that you may not call the task assigner action concurrently with <code>[scheduleOnce()](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/TaskScheduler.html#scheduleOnce-java.util.List-java.util.List-)</code>. If you do so, the task assigner action will throw an <code>IllegalStateException</code>.
+
 In addition, in your framework’s task completion callback that you supply to Mesos, you must call your task scheduler’s <code>[getTaskUnAssigner()](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/TaskScheduler.html#getTaskUnAssigner--).call()</code> method to notify Fenzo that the task is no longer assigned. Pass two String arguments to this call method: the <code>taskId</code> and the <code>hostname</code>.
+
+This method is safe to be called concurrently with other calls to <code>TaskScheduler</code>. The tasks to be unassigned are stored internally and actually unassigned at the beginning of the next scheduling iteration, that is, the next time <code>[scheduleOnce()](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/TaskScheduler.html#scheduleOnce-java.util.List-java.util.List-)</code> is called.
 
 Some scheduling optimizers need to know not only which tasks are waiting to be scheduled and which hosts have resource offers available, but also which tasks have previously been assigned and are currently running on hosts. These two methods help Fenzo provide this information to these scheduling optimizers.
 
