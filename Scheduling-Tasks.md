@@ -28,6 +28,7 @@ This is the typical task scheduling loop that you perform with the Fenzo task sc
 1. You check this result for tasks that Fenzo was unable to assign and may need to be reattempted.
 1. You tell Mesos to launch any tasks that Fenzo has successfully assigned to hosts.
 1. You call Fenzo’s `taskAssigner` for each task that you launch.
+1. If you choose to not launch the tasks that Fenzo assigned resources to from a host, you will have to either reject the resource offers in the assignment result for that host, or re-offer those resource offers to the task scheduler again. Otherwise, those resource offers would be "leaked out".
 1. You return to the beginning and start this process again.
 
 ## Tasks and Offers
@@ -106,7 +107,15 @@ Some scheduling optimizers need to know not only which tasks are waiting to be s
 
 # Managing Resource Offers
 
-The task scheduler maintains a list of resource offers that you have passed it by means of the `scheduleOnce()` method and that remain unused. It will automatically reject any offers that remain unused longer than the expiration time that you established when you built the task scheduler. But you may also force certain of these offers (or all of them) to expire by calling one of the following `TaskScheduler` methods:
+The task scheduler maintains a list of resource offers that you have passed it by means of the `scheduleOnce()` method and that remain unused. It will automatically reject any offers that remain unused longer than the expiration time that you established when you built the task scheduler. By default, Fenzo limits the number of offers it rejects. This default and the limits can be controlled when building the scheduler.
+
+| **method** | **description** |
+|------------|-----------------|
+| <code>[withLeaseOfferExpirySecs(expirySecs)](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/TaskScheduler.Builder.html#withLeaseOfferExpirySecs-long-)</code> | Call this method to set the number of seconds after which a resource offer is considered expired. |
+| <code>[withMaxOffersToReject(max)](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/TaskScheduler.Builder.html#withMaxOffersToReject-int-)</code> | By default, Fenzo rejects a limited (4) number of offers every time period of expiry seconds. Use this method to set the limit to a different number. |
+| <code>[withRejectAllExpiredOffers()](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/TaskScheduler.Builder.html#withRejectAllExpiredOffers--)</code> | Use this convenient method to reject all offers upon expiry instead of using a limit. Using this effectively cancels any limit set by the above method. |
+
+But you may also force certain of these offers (or all of them) to expire by calling one of the following `TaskScheduler` methods:
 
 | **method** | **description** |
 |------------|-----------------|
