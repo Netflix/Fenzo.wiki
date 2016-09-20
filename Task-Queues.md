@@ -1,5 +1,7 @@
 Fenzo now supports task queues and introduces a scheduling service that iteratively loops over the queue to launch them, repeatedly trying to assign resources to pending tasks. The scheduling service can be customized using its builder. 
 
+Existing use of Fenzo's [TaskScheduler](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/TaskScheduler.html) is unaffected. That is, all existing users of Fenzo are unaffected. Using the new task queues will, however, require one to replace use of TaskScheduler for scheduling to using the service summarized below.
+
 While we work on a more comprehensive documentation, here’s a brief overview. 
 
 True to its customizable behavior, Fenzo allows multiple implementations of a queue. At this time Fenzo provides a tiered queue implementation. It is possible to develop other implementations of a queue, such as a simple FIFO queue, by implementing the interface [TaskQueue](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/queues/TaskQueue.html)
