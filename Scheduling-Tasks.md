@@ -1,4 +1,4 @@
-This page explains how to describe the tasks you want to schedule and the resource offers to match with those tasks, and then how to use the Fenzo task scheduler to assign tasks to hosts.
+This page explains how to describe the tasks you want to schedule and the resource offers to match with those tasks, and then how to use the Fenzo task scheduler to assign tasks to hosts. Alternatively, you can use Fenzo task scheduling service to queue the tasks and receive callbacks for resource assignment. For details on this alternative, read the [Task Queues](https://github.com/Netflix/Fenzo/wiki/Task-Queues) section.
 
 **Contents:**
 
