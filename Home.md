@@ -2,6 +2,8 @@ Fenzo is a Java library that implements a generic task scheduler for Apache Meso
 
 Apache Mesos frameworks match and assign host resources to pending tasks. Fenzo schedules resources to tasks by using a variety of possible scheduling objectives, such as bin packing, balancing across resource abstractions (such as AWS availability zones or data center racks), and resource affinity.
 
+Fenzo can be used to assign resources to tasks on-demand, when you invoke it. Or, alternatively, you can add all pending tasks to Fenzo's task queue and receive callbacks when resources are available and assigned.
+
 ## Fenzo is not a Mesos Framework
 
 The Fenzo library can be used by Apache Mesos frameworks, however Fenzo is not another framework. Fenzo focuses on scheduling of resources to tasks and on task placement optimizations. Fenzo takes as its input the resource offers that a framework receives from Mesos and the tasks that are given to the framework. The output from Fenzo is a task assignment result that is based on scheduling objectives that you establish with various scheduler plugins. Your framework then can use these assignments to guide it as it launches tasks on the assigned hosts by means of its Mesos driver.
