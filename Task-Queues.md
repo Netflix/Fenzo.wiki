@@ -25,7 +25,8 @@ The following diagram shows a 2-tier queue with each tier having 4 buckets.
           +-----+----------+----+--------+
 ```
 The new scheduling service, [TaskSchedulingService](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/TaskSchedulingService.html), simplifies the use of Fenzo. Frameworks can now give tasks to Fenzo once, instead of repeatedly calling TaskScheduler.scheduleOnce(). The service can be called concurrently - new tasks can be added to the queue and new mesos resource offers can be added to TaskSchedulingService at any time, concurrently with any ongoing scheduling iterations. 
-Possible upcoming changes
+
+## Possible upcoming changes
 
 We summarize a few possible upcoming changes here for the purposes of sharing the thought process on how we see these queues being used in the longer term, not necessarily as a confirmed list of enhancements at this time.
 
