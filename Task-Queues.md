@@ -4,7 +4,7 @@ Existing use of Fenzo's [TaskScheduler](http://netflix.github.io/Fenzo/fenzo-cor
 
 While we work on a more comprehensive documentation, here’s a brief overview. 
 
-True to its customizable behavior, Fenzo allows multiple implementations of a queue. At this time Fenzo provides a tiered queue implementation. It is possible to develop other implementations of a queue, such as a simple FIFO queue, by implementing the interface [TaskQueue](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/queues/TaskQueue.html)
+True to its customizable behavior, Fenzo allows multiple implementations of a queue. At this time Fenzo provides a tiered queue implementation. It is possible to develop other implementations of a queue, such as a simple FIFO queue, by implementing the interface [TaskQueue](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/queues/TaskQueue.html). See [TieredQueue](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/queues/tiered/TieredQueue.html) as an example.
 
 A tiered queue divides the queues into multiple tiers, usually a handful of them. Each tier is then divided into multiple buckets. There can be a large number of buckets in a tier. 
 
