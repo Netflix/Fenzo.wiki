@@ -43,7 +43,7 @@ The following diagram shows a 2-tier queue with each tier having 4 buckets.
 
 ### Tier SLAs
 
-Tiers and buckets within each tier can optionally be given SLAs (service level agreements). Currently, the SLAs accept resource allocation quotas for each bucket along with capacity for each tier. This can be dynamically set by passing a new TieredQueueSlas object to TaskQueue.setSla() method.
+Tiers and buckets within each tier can optionally be given SLAs (service level agreements). Currently, the SLAs accept resource allocation quotas for each bucket along with capacity for each tier. This can be dynamically set by passing a new [TieredQueueSlas](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/queues/tiered/TieredQueueSlas.html) object to [TaskQueue.setSla()](http://netflix.github.io/Fenzo/fenzo-core/com/netflix/fenzo/queues/TaskQueue.html#setSla-com.netflix.fenzo.queues.TaskQueueSla-) method.
 
 Each bucket in the tier is allocated resources that add up to its quota. Buckets can be assigned resources beyond their quota if the tier has sufficient capacity such that all other buckets' quotas can be satisfied when needed. For example, if the tier's capacity is exactly equal to the sum of all buckets' quotas, then no bucket can use resources beyond its quota. The cluster autoscaler works in conjunction such that a scale up is not requested if tasks are waiting in queue because its bucket cannot be assigned additional resources due to quota.
 
